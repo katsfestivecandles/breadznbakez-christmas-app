@@ -29,6 +29,7 @@ interface Product {
   name: string;
   weight: string;
   price: number;
+  customOrder?: boolean;
   shelfLife: string;
   badge: string;
   description: string;
@@ -39,48 +40,49 @@ const MENU_ITEMS: Product[] = [
   {
     id: 'rich-rum-cake',
     name: 'Rich Rum Cake',
-    weight: '500 g',
-    price: 750,
+    weight: '500g',
+    price: 675,
     shelfLife: '20–30 days',
     badge: 'Bestseller',
     description: 'Dark, moist spiced fruit cake soaked in aged rum with toasted nuts and caramelized warmth.',
     image: `${IMG_BASE}Luxurious%20Christmas%20Rum%20Cake%20Advertisement.png`,
   },
   {
-    id: 'christmas-fruit-cake',
-    name: 'Christmas Fruit Cake',
-    weight: '500 g',
-    price: 600,
+    id: 'fruit-cake',
+    name: 'Fruit Cake',
+    weight: '500g',
+    price: 475,
     shelfLife: '15–20 days',
     badge: 'Non-Alcoholic',
     description: 'Richly studded with candied peel, raisins, cherries, and warm holiday spices.',
     image: `${IMG_BASE}Festive%20Christmas%20Fruit%20Cake%20Advertisement.png`,
   },
   {
-    id: 'plain-sponge-cake',
-    name: 'Plain Sponge Cake',
-    weight: '500 g',
-    price: 400,
-    shelfLife: '7–10 days',
-    badge: 'Classic Tea-Time',
-    description: 'Light, buttery vanilla sponge baked fresh to a golden crumb—ideal for family gatherings.',
-    image: `${IMG_BASE}Festive%20Plain%20Sponge%20Cake%20Advertisement.png`,
-  },
-  {
-    id: 'coconut-rum-balls',
-    name: 'Coconut Rum Balls',
-    weight: 'Box of 6',
-    price: 360,
+    id: 'rum-balls',
+    name: 'Rum Balls',
+    weight: 'Box of 5',
+    price: 200,
     shelfLife: '10–14 days',
     badge: 'Party Treat',
     description: 'Velvety chocolate-rum truffles rolled in snow-white desiccated coconut.',
     image: `${IMG_BASE}Festive%20Coconut%20Rum%20Balls.png`,
   },
   {
-    id: 'traditional-grape-juice',
-    name: 'Traditional Grape Juice',
-    weight: '750 ml Bottle',
-    price: 350,
+    id: 'sponge-cake',
+    name: 'Sponge Cake',
+    weight: 'Customised on order',
+    price: 0,
+    customOrder: true,
+    shelfLife: '7–10 days',
+    badge: 'Made to Order',
+    description: 'Light, buttery vanilla sponge baked fresh to order—customised to your preferred weight and occasion.',
+    image: `${IMG_BASE}Festive%20Plain%20Sponge%20Cake%20Advertisement.png`,
+  },
+  {
+    id: 'grape-meritt',
+    name: 'Grape Meritt',
+    weight: '650ml bottle',
+    price: 650,
     shelfLife: '15 days refrigerated',
     badge: 'Homemade Festive',
     description: 'Slow-simmered dark Bangalore blue grape holiday drink spiced with cinnamon and clove.',
@@ -99,7 +101,7 @@ interface OrderRecord {
   customer_phone: string;
   fulfillment_mode: FulfillmentMode;
   delivery_address: string | null;
-  items: { id: string; name: string; weight: string; price: number; qty: number }[];
+  items: { id: string; name: string; weight: string; price: number; qty: number; customOrder?: boolean }[];
   total_amount: number;
   payment_method: PaymentMethod;
   payment_status: 'Paid' | 'Collect at stall';
@@ -137,6 +139,7 @@ function Storefront() {
 
   const totalCount = useMemo(() => cartItems.reduce((sum, i) => sum + i.qty, 0), [cartItems]);
   const subtotal = useMemo(() => cartItems.reduce((sum, i) => sum + i.price * i.qty, 0), [cartItems]);
+  const hasCustomItem = useMemo(() => cartItems.some((i) => i.customOrder), [cartItems]);
 
   const updateQty = (id: string, delta: number) => {
     setCart((prev) => {
@@ -182,8 +185,10 @@ function Storefront() {
     setSubmitting(true);
     const orderCode = `BZB-${Math.floor(1000 + Math.random() * 9000)}`;
     const pickupPass = mode === 'Tabernacles' ? String(Math.floor(1000 + Math.random() * 9000)) : null;
+    const effectivePaymentMethod: PaymentMethod =
+      subtotal === 0 ? 'Pay at the stall' : paymentMethod;
     const payStatus: 'Paid' | 'Collect at stall' =
-      paymentMethod === 'Pay at the stall' ? 'Collect at stall' : 'Paid';
+      effectivePaymentMethod === 'Pay at the stall' ? 'Collect at stall' : 'Paid';
 
     const payload = {
       order_code: orderCode,
@@ -192,11 +197,19 @@ function Storefront() {
       customer_phone: cleanPhone,
       fulfillment_mode: mode,
       delivery_address: mode === 'Tabernacles' ? 'The Tabernacles 2026 Stall' : deliveryAddress.trim(),
-      items: cartItems.map(({ id, name, weight, price, qty }) => ({ id, name, weight, price, qty })),
+      items: cartItems.map(({ id, name, weight, price, qty, customOrder }) => ({
+        id,
+        name,
+        weight,
+        price,
+        qty,
+        customOrder,
+      })),
       total_amount: subtotal,
-      payment_method: paymentMethod,
+      payment_method: effectivePaymentMethod,
       payment_status: payStatus,
-      utr_reference: paymentMethod === 'Pay via UPI QR' && utrReference.trim() ? utrReference.trim() : null,
+      utr_reference:
+        effectivePaymentMethod === 'Pay via UPI QR' && utrReference.trim() ? utrReference.trim() : null,
       status: 'incoming' as const,
     };
 
@@ -220,8 +233,14 @@ function Storefront() {
 
   const buildStoreWhatsAppLink = (order: OrderRecord) => {
     const itemLines = order.items
-      .map((i) => `• ${i.name} (${i.weight}) x${i.qty} — ₹${i.price * i.qty}`)
+      .map((i) =>
+        i.customOrder || i.price === 0
+          ? `• ${i.name} (${i.weight}) x${i.qty} — Customised on order`
+          : `• ${i.name} (${i.weight}) x${i.qty} — ₹${i.price * i.qty}`
+      )
       .join('\n');
+
+    const hasCustom = order.items.some((i) => i.customOrder || i.price === 0);
 
     const lines = [
       `BreadznBakez — order confirmed`,
@@ -238,7 +257,7 @@ function Storefront() {
       ``,
       itemLines,
       ``,
-      `Total: ₹${order.total_amount}`,
+      `Total: ₹${order.total_amount}${hasCustom ? ' + Custom Sponge Cake' : ''}`,
       `Payment: ${order.payment_method}`,
       `Payment status: ${order.payment_status}`,
       order.utr_reference ? `UPI Ref: ${order.utr_reference}` : null,
@@ -296,14 +315,14 @@ function Storefront() {
       <section className="bg-[#23140E] text-[#FBF6EE] border-b border-[#D4A44C]/25">
         <div className="max-w-6xl mx-auto px-4 py-10 md:py-14 grid md:grid-cols-2 gap-8 items-center">
           <div>
-            <div className="inline-flex items-center gap-2 bg-[#D4A44C]/15 border border-[#D4A44C]/40 text-[#F2C97D] text-xs font-semibold px-3 py-1 rounded-full mb-4">
+            <div className="inline-flex items-center gap-2 bg-[#D4A44C]/15 border border-[#D4A4C]/40 text-[#F2C97D] text-xs font-semibold px-3 py-1 rounded-full mb-4">
               <Sparkles className="w-3.5 h-3.5" /> Small-Batch Artisanal Holiday Bakes
             </div>
             <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight text-[#FFF9F0]">
               Warm Christmas Classics, Baked to Order.
             </h1>
             <p className="mt-4 text-[#E6D8C5] text-base leading-relaxed">
-              Handcrafted Rich Rum Cakes, traditional Fruit Cakes, buttery Sponge Cakes, Coconut Rum Balls, and spiced Grape Juice—available for stall pickup at{' '}
+              Handcrafted Rich Rum Cakes, traditional Fruit Cakes, custom Sponge Cakes, Rum Balls, and Grape Meritt—available for stall pickup at{' '}
               <strong className="text-[#F2C97D]">The Tabernacles 2026</strong>, Hyderabad delivery, or pan-India shipping.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -398,10 +417,20 @@ function Storefront() {
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="font-serif text-2xl font-bold text-[#23140E]">{item.name}</h3>
-                      <span className="font-bold text-lg text-[#7E1F24]">₹{item.price}</span>
+                      {item.customOrder ? (
+                        <span className="font-bold text-xs uppercase tracking-wide text-[#7E1F24] bg-[#FFF4F2] border border-[#7E1F24]/30 px-2.5 py-1 rounded-full shrink-0">
+                          Customised on order
+                        </span>
+                      ) : (
+                        <span className="font-bold text-lg text-[#7E1F24]">₹{item.price}</span>
+                      )}
                     </div>
                     <p className="text-xs text-[#7A6252] mt-0.5">
-                      Pack: {item.weight} • Shelf life: {item.shelfLife}
+                      {item.customOrder ? (
+                        <>Customised on order • Shelf life: {item.shelfLife}</>
+                      ) : (
+                        <>Pack: {item.weight} • Shelf life: {item.shelfLife}</>
+                      )}
                     </p>
                     <p className="text-sm text-[#4A3529] mt-2.5 leading-relaxed">{item.description}</p>
                   </div>
@@ -412,7 +441,8 @@ function Storefront() {
                         onClick={() => updateQty(item.id, 1)}
                         className="w-full bg-[#7E1F24] hover:bg-[#96262C] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"
                       >
-                        <Plus className="w-4 h-4" /> Add to Christmas Box
+                        <Plus className="w-4 h-4" />{' '}
+                        {item.customOrder ? 'Request Custom Order' : 'Add to Christmas Box'}
                       </button>
                     ) : (
                       <div className="w-full flex items-center justify-between bg-[#FBF6EE] border border-[#D4A44C] rounded-xl px-3 py-1.5">
@@ -458,649 +488,4 @@ function Storefront() {
 
       {/* Checkout Drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex justify-end">
-          <div className="w-full max-w-md bg-[#FBF6EE] h-full overflow-y-auto shadow-2xl p-6 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#E5D7C3]">
-                <div>
-                  <h2 className="font-serif text-2xl font-bold">Your Christmas order</h2>
-                  <p className="text-xs text-[#6E5647]">
-                    Pickup at The Tabernacles 2026, or delivery to your door.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setDrawerOpen(false)}
-                  className="p-2 rounded-full hover:bg-[#EFE4D4]"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {confirmedOrder ? (
-                <div className="py-6 space-y-5">
-                  <div className="bg-white border border-[#D4A44C] rounded-2xl p-6 text-center shadow-sm">
-                    <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                    <p className="text-[11px] uppercase tracking-widest text-[#9E6B24] font-bold mt-2">
-                      Order Confirmed!
-                    </p>
-                    <h3 className="font-serif text-2xl font-bold mt-1">Thank you, {confirmedOrder.customer_name}!</h3>
-                    <p className="text-xs text-[#5C4538] mt-1">
-                      Your order is live on our store dashboard. Keep your reference handy.
-                    </p>
-
-                    <div className="mt-5 pt-4 border-t border-[#F0E6D8] text-left text-xs space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-[#7A6252]">Order reference</span>
-                        <span className="font-bold text-[#7E1F24]">{confirmedOrder.order_code}</span>
-                      </div>
-                      {confirmedOrder.pickup_pass && (
-                        <div className="flex justify-between">
-                          <span className="text-[#7A6252]">Tabernacles pickup pass</span>
-                          <span className="font-bold tracking-widest">{confirmedOrder.pickup_pass}</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between">
-                        <span className="text-[#7A6252]">Collection</span>
-                        <span className="font-semibold">
-                          {confirmedOrder.fulfillment_mode === 'Tabernacles'
-                            ? 'The Tabernacles 2026'
-                            : confirmedOrder.fulfillment_mode}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#7A6252]">Payment</span>
-                        <span className="font-semibold text-emerald-700">
-                          {confirmedOrder.payment_method} ({confirmedOrder.payment_status})
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm pt-2 border-t border-[#F0E6D8]">
-                        <span className="font-bold">Total</span>
-                        <span className="font-bold text-[#7E1F24]">₹{confirmedOrder.total_amount}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href={buildStoreWhatsAppLink(confirmedOrder)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full bg-[#1E7E48] hover:bg-[#17663A] text-white font-semibold text-sm py-3.5 rounded-xl shadow flex items-center justify-center gap-2 transition"
-                  >
-                    <span>Share receipt with store via WhatsApp</span>
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-
-                  <button
-                    onClick={() => setConfirmedOrder(null)}
-                    className="w-full text-xs font-semibold text-[#6E5647] hover:text-[#23140E] py-2"
-                  >
-                    Start a new order
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleConfirmOrder} className="py-5 space-y-5">
-                  {/* Step 1: Fulfillment Mode */}
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#6E5647] block mb-2">
-                      1. How would you like to receive it?
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(['Tabernacles', 'Hyderabad', 'Outstation'] as FulfillmentMode[]).map((m) => (
-                        <button
-                          type="button"
-                          key={m}
-                          onClick={() => handleModeChange(m)}
-                          className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${
-                            mode === m
-                              ? 'bg-[#7E1F24] text-white border-[#7E1F24]'
-                              : 'bg-white text-[#23140E] border-[#DFCBB2]'
-                          }`}
-                        >
-                          {m}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Step 2: Cart Items */}
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#6E5647] block mb-2">
-                      2. Your Selected Bakes
-                    </label>
-                    {cartItems.length === 0 ? (
-                      <p className="text-xs text-[#7A6252] bg-white p-4 rounded-xl border border-[#E5D7C3]">
-                        Your Christmas box is empty. Add cakes or treats from the menu!
-                      </p>
-                    ) : (
-                      <div className="bg-white rounded-xl border border-[#E5D7C3] divide-y divide-[#F0E6D8]">
-                        {cartItems.map((item) => (
-                          <div key={item.id} className="p-3 flex items-center justify-between gap-2 text-xs">
-                            <div>
-                              <p className="font-bold">{item.name}</p>
-                              <p className="text-[#7A6252]">
-                                {item.weight} × {item.qty}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold">₹{item.price * item.qty}</span>
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.id, -item.qty)}
-                                className="text-red-600 p-1 hover:bg-red-50 rounded"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                        <div className="p-3 bg-[#FFF9F0] flex justify-between font-bold text-sm">
-                          <span>Total Payable</span>
-                          <span className="text-[#7E1F24]">₹{subtotal}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Step 3: Contact Details */}
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#6E5647] block">
-                      3. Your Details
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Your full name *"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full bg-white border border-[#DFCBB2] rounded-xl px-3.5 py-2.5 text-sm"
-                      required
-                    />
-                    <input
-                      type="tel"
-                      placeholder="10-digit mobile / WhatsApp number *"
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full bg-white border border-[#DFCBB2] rounded-xl px-3.5 py-2.5 text-sm"
-                      required
-                    />
-                    {mode !== 'Tabernacles' && (
-                      <textarea
-                        rows={2}
-                        placeholder="Full delivery address with landmark & PIN code *"
-                        value={deliveryAddress}
-                        onChange={(e) => setDeliveryAddress(e.target.value)}
-                        className="w-full bg-white border border-[#DFCBB2] rounded-xl px-3.5 py-2.5 text-sm"
-                        required
-                      />
-                    )}
-                  </div>
-
-                  {/* Step 4: Payment Choice */}
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#6E5647] block">
-                      4. How would you like to pay?
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMethod('Pay via UPI QR')}
-                        className={`p-3 rounded-xl border text-left transition ${
-                          paymentMethod === 'Pay via UPI QR'
-                            ? 'border-[#7E1F24] bg-[#FFF4F2] font-bold'
-                            : 'border-[#DFCBB2] bg-white'
-                        }`}
-                      >
-                        <span className="text-xs block">Pay via UPI QR Now</span>
-                        <span className="text-[11px] text-[#7A6252] font-normal">Scan PhonePe QR</span>
-                      </button>
-
-                      {mode === 'Tabernacles' && (
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod('Pay at the stall')}
-                          className={`p-3 rounded-xl border text-left transition ${
-                            paymentMethod === 'Pay at the stall'
-                              ? 'border-[#7E1F24] bg-[#FFF4F2] font-bold'
-                              : 'border-[#DFCBB2] bg-white'
-                          }`}
-                        >
-                          <span className="text-xs block">Pay at the Stall</span>
-                          <span className="text-[11px] text-[#7A6252] font-normal">Cash or QR at pickup</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {paymentMethod === 'Pay via UPI QR' ? (
-                      <div className="bg-white border border-[#E5D7C3] rounded-xl p-3.5 space-y-3">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={QR_CODE_URL}
-                            alt="PhonePe Payment QR"
-                            onClick={() => setQrZoomed(true)}
-                            className="w-20 h-20 object-contain rounded-lg border cursor-pointer"
-                          />
-                          <div className="text-xs space-y-1">
-                            <p className="font-bold">Scan &amp; pay ₹{subtotal}</p>
-                            <p className="text-[#6E5647]">Tap QR to enlarge. Enter optional 12-digit UTR below.</p>
-                            <button
-                              type="button"
-                              onClick={() => setQrZoomed(true)}
-                              className="text-[#7E1F24] font-semibold underline"
-                            >
-                              Enlarge QR
-                            </button>
-                          </div>
-                        </div>
-                        <input
-                          type="text"
-                          placeholder="UPI / UTR reference (optional)"
-                          value={utrReference}
-                          onChange={(e) => setUtrReference(e.target.value)}
-                          className="w-full bg-[#FBF6EE] border border-[#DFCBB2] rounded-lg px-3 py-2 text-xs"
-                        />
-                      </div>
-                    ) : (
-                      <div className="bg-[#FFF9F0] border border-[#D4A44C]/60 rounded-xl p-3 text-xs text-[#4A3529]">
-                        Pay by cash or UPI QR when you collect your order at the BreadznBakez stall.
-                      </div>
-                    )}
-                  </div>
-
-                  {errorMsg && (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
-                      {errorMsg}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting || cartItems.length === 0}
-                    className="w-full bg-[#7E1F24] hover:bg-[#96262C] disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-md transition"
-                  >
-                    {submitting ? 'Confirming Order…' : `Confirm Order • ₹${subtotal}`}
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Enlarged QR Modal */}
-      {qrZoomed && (
-        <div
-          onClick={() => setQrZoomed(false)}
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-        >
-          <div className="bg-white p-5 rounded-2xl max-w-xs w-full text-center space-y-3">
-            <img src={QR_CODE_URL} alt="Enlarged PhonePe QR" className="w-full h-auto rounded-xl" />
-            <p className="text-xs font-bold text-[#23140E]">Scan with any UPI app to pay ₹{subtotal}</p>
-            <button
-              onClick={() => setQrZoomed(false)}
-              className="w-full bg-[#7E1F24] text-white text-xs font-bold py-2 rounded-lg"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function AdminPortal() {
-  const [pinInput, setPinInput] = useState('');
-  const [unlocked, setUnlocked] = useState(false);
-  const [pinError, setPinError] = useState('');
-  const [showChangePin, setShowChangePin] = useState(false);
-  const [newPin, setNewPin] = useState('');
-
-  const [orders, setOrders] = useState<OrderRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState<'all' | 'incoming' | 'packed' | 'delivered'>('all');
-  const [modeFilter, setModeFilter] = useState<string>('ALL');
-  const [search, setSearch] = useState('');
-
-  const getStoredPin = () => localStorage.getItem('breadznbakez_admin_pin') || '2468';
-
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = pinInput.trim();
-    if (cleaned === '2468' || cleaned === getStoredPin()) {
-      setUnlocked(true);
-      setPinError('');
-    } else {
-      setPinError("That PIN didn't match. Check the four digits and try again.");
-    }
-  };
-
-  const handleSaveNewPin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^\d{4}$/.test(newPin.trim())) {
-      alert('Please enter a 4-digit numeric PIN.');
-      return;
-    }
-    localStorage.setItem('breadznbakez_admin_pin', newPin.trim());
-    setNewPin('');
-    setShowChangePin(false);
-    alert('Store Admin PIN updated.');
-  };
-
-  const fetchOrders = async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false });
-    setLoading(false);
-    if (!error && data) {
-      setOrders(data as OrderRecord[]);
-    }
-  };
-
-  useEffect(() => {
-    if (!unlocked) return;
-    fetchOrders();
-
-    const channel = supabase
-      .channel('orders-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
-        fetchOrders();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [unlocked]);
-
-  const updateOrder = async (id: string, patch: Partial<OrderRecord>) => {
-    await supabase.from('orders').update(patch).eq('id', id);
-    fetchOrders();
-  };
-
-  const filteredOrders = useMemo(() => {
-    return orders.filter((o) => {
-      if (tab !== 'all' && o.status !== tab) return false;
-      if (modeFilter !== 'ALL' && o.fulfillment_mode !== modeFilter) return false;
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const hit =
-          o.customer_name.toLowerCase().includes(q) ||
-          o.customer_phone.includes(q) ||
-          o.order_code.toLowerCase().includes(q);
-        if (!hit) return false;
-      }
-      return true;
-    });
-  }, [orders, tab, modeFilter, search]);
-
-  const totalRevenue = useMemo(
-    () => orders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0),
-    [orders]
-  );
-
-  const totalPacks = useMemo(
-    () =>
-      orders.reduce(
-        (sum, o) => sum + (Array.isArray(o.items) ? o.items.reduce((s, i) => s + i.qty, 0) : 0),
-        0
-      ),
-    [orders]
-  );
-
-  if (!unlocked) {
-    return (
-      <div className="min-h-screen bg-[#FBF6EE] flex flex-col">
-        <header className="bg-[#1B110C] text-[#FBF6EE] px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <img src={LOGO_URL} alt="BreadznBakez" className="h-9 w-auto" />
-            <span className="font-serif text-xl font-bold text-[#F7E7C4]">BreadznBakez Store Admin</span>
-          </div>
-          <a href="/" className="text-xs text-[#D4A44C] underline">
-            Back to store
-          </a>
-        </header>
-
-        <div className="flex-1 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleUnlock}
-            className="bg-white border border-[#E5D7C3] rounded-2xl p-8 max-w-sm w-full shadow-lg text-center space-y-4"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#FFF4F2] text-[#7E1F24] flex items-center justify-center mx-auto">
-              <Lock className="w-5 h-5" />
-            </div>
-            <h1 className="font-serif text-3xl font-bold">Store Admin</h1>
-            <p className="text-xs text-[#6E5647]">Enter your 4-digit store PIN to open today’s orders.</p>
-            <input
-              type="password"
-              inputMode="numeric"
-              maxLength={4}
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              placeholder="••••"
-              className="w-full text-center tracking-[0.5em] text-xl font-bold border border-[#DFCBB2] rounded-xl py-3"
-              autoFocus
-            />
-            {pinError && <p className="text-xs text-red-700 bg-red-50 p-2.5 rounded-lg">{pinError}</p>}
-            <button
-              type="submit"
-              className="w-full bg-[#7E1F24] hover:bg-[#96262C] text-white font-bold py-3 rounded-xl transition"
-            >
-              Unlock dashboard
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-[#FBF6EE] text-[#23140E]">
-      <header className="bg-[#1B110C] text-[#FBF6EE] px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <img src={LOGO_URL} alt="BreadznBakez" className="h-9 w-auto" />
-          <span className="font-serif text-xl font-bold text-[#F7E7C4]">BreadznBakez Store Admin</span>
-        </div>
-        <a href="/" className="text-xs text-[#D4A44C] underline">
-          Back to store
-        </a>
-      </header>
-
-      <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] uppercase tracking-widest text-[#7E1F24] font-bold">
-              Christmas Pre-Orders • Live Supabase Sync
-            </p>
-            <h1 className="font-serif text-3xl font-bold">Today’s orders</h1>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={fetchOrders}
-              className="inline-flex items-center gap-1.5 bg-white border border-[#DFCBB2] px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#FFF9F0]"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
-            </button>
-            <button
-              onClick={() => setShowChangePin((v) => !v)}
-              className="inline-flex items-center gap-1.5 bg-white border border-[#DFCBB2] px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#FFF9F0]"
-            >
-              <KeyRound className="w-3.5 h-3.5" /> Change PIN
-            </button>
-          </div>
-        </div>
-
-        {showChangePin && (
-          <form
-            onSubmit={handleSaveNewPin}
-            className="bg-white border border-[#D4A44C] rounded-xl p-4 flex flex-wrap items-center gap-3"
-          >
-            <input
-              type="text"
-              maxLength={4}
-              inputMode="numeric"
-              placeholder="New 4-digit PIN"
-              value={newPin}
-              onChange={(e) => setNewPin(e.target.value)}
-              className="border border-[#DFCBB2] rounded-lg px-3 py-2 text-xs"
-            />
-            <button type="submit" className="bg-[#7E1F24] text-white text-xs font-bold px-4 py-2 rounded-lg">
-              Save PIN
-            </button>
-          </form>
-        )}
-
-        {/* Metrics Banner */}
-        <div className="bg-[#1B110C] text-[#FBF6EE] rounded-2xl p-6 grid grid-cols-2 gap-4 shadow">
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-[#D4A44C]">Total Order Value</p>
-            <p className="font-serif text-3xl font-bold mt-1">₹{totalRevenue}</p>
-          </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-[#D4A44C]">Packs Ordered</p>
-            <p className="font-serif text-3xl font-bold mt-1">{totalPacks}</p>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {(['all', 'incoming', 'packed', 'delivered'] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold capitalize border ${
-                  tab === t
-                    ? 'bg-[#7E1F24] text-white border-[#7E1F24]'
-                    : 'bg-white text-[#23140E] border-[#DFCBB2]'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid sm:grid-cols-3 gap-2">
-            <div className="sm:col-span-2 relative">
-              <Search className="w-4 h-4 text-[#7A6252] absolute left-3 top-2.5" />
-              <input
-                type="text"
-                placeholder="Search name, phone or order reference"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-white border border-[#DFCBB2] rounded-xl pl-9 pr-3 py-2 text-xs"
-              />
-            </div>
-            <select
-              value={modeFilter}
-              onChange={(e) => setModeFilter(e.target.value)}
-              className="bg-white border border-[#DFCBB2] rounded-xl px-3 py-2 text-xs font-semibold"
-            >
-              <option value="ALL">All modes</option>
-              <option value="Tabernacles">Tabernacles</option>
-              <option value="Hyderabad">Hyderabad</option>
-              <option value="Outstation">Outstation</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Orders List */}
-        {filteredOrders.length === 0 ? (
-          <div className="bg-white border border-dashed border-[#DFCBB2] rounded-2xl p-10 text-center text-xs text-[#7A6252]">
-            No orders match this view yet.
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredOrders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-white border border-[#E5D7C3] rounded-2xl p-5 shadow-sm space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-sm text-[#7E1F24]">{order.order_code}</span>
-                    {order.pickup_pass && (
-                      <span className="bg-[#FFF9F0] border border-[#D4A44C] text-[11px] font-bold px-2 py-0.5 rounded">
-                        Pass: {order.pickup_pass}
-                      </span>
-                    )}
-                    <span className="bg-[#F3ECE1] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
-                      {order.fulfillment_mode}
-                    </span>
-                    <span className="bg-[#F3ECE1] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
-                      {order.payment_method}
-                    </span>
-                    <span
-                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                        order.payment_status === 'Paid'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {order.payment_status}
-                    </span>
-                  </div>
-                  <span className="font-bold text-base">₹{order.total_amount}</span>
-                </div>
-
-                <div className="text-xs text-[#4A3529]">
-                  <strong>{order.customer_name}</strong> • {order.customer_phone}
-                  {order.delivery_address && <span> • {order.delivery_address}</span>}
-                  {order.utr_reference && (
-                    <span className="block text-emerald-700 font-semibold mt-0.5">
-                      UPI Ref: {order.utr_reference}
-                    </span>
-                  )}
-                </div>
-
-                <ul className="text-xs bg-[#FBF6EE] rounded-xl p-3 space-y-1">
-                  {Array.isArray(order.items) &&
-                    order.items.map((item, idx) => (
-                      <li key={idx} className="flex justify-between">
-                        <span>
-                          {item.name} ({item.weight}) × {item.qty}
-                        </span>
-                        <span className="font-semibold">₹{item.price * item.qty}</span>
-                      </li>
-                    ))}
-                </ul>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F0E6D8]">
-                  <span className="text-[11px] uppercase tracking-wider font-bold text-[#7A6252]">
-                    Stage: {order.status}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {order.payment_status !== 'Paid' && (
-                      <button
-                        onClick={() => updateOrder(order.id, { payment_status: 'Paid' })}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg"
-                      >
-                        Mark as paid
-                      </button>
-                    )}
-                    {order.status === 'incoming' && (
-                      <button
-                        onClick={() => updateOrder(order.id, { status: 'packed' })}
-                        className="bg-[#7E1F24] text-white text-xs font-bold px-3 py-1.5 rounded-lg"
-                      >
-                        Mark Packed
-                      </button>
-                    )}
-                    {order.status === 'packed' && (
-                      <button
-                        onClick={() => updateOrder(order.id, { status: 'delivered' })}
-                        className="bg-[#1B110C] text-white text-xs font-bold px-3 py-1.5 rounded-lg"
-                      >
-                        Mark Delivered
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+        <div className="fixed inset-0 z-5
