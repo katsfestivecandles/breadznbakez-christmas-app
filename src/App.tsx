@@ -15,15 +15,14 @@ import {
   MapPin,
   Truck,
   Package,
-  MessageCircle,
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
+// NOTE: Ensure image filenames ending in "_NoWine.png" exist in your ImageKit media library.
 const IMG_BASE = 'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/';
 const LOGO_URL = `${IMG_BASE}Logo`;
 const HERO_BANNER_URL = `${IMG_BASE}Warm%20Christmas%20Bakery%20Menu%20Banner.png`;
 const QR_CODE_URL = `${IMG_BASE}QR%20code.jpeg`;
-const SNACK_IMAGE_URL = `${IMG_BASE}Festive%20Bakery%20Menu%20Poster.png`;
 const STORE_WHATSAPP = '918309439159';
 
 interface Product {
@@ -32,7 +31,6 @@ interface Product {
   weight: string;
   price: number;
   customOrder?: boolean;
-  whatsappStallOnly?: boolean;
   shelfLife: string;
   badge: string;
   description: string;
@@ -45,52 +43,54 @@ const MENU_ITEMS: Product[] = [
     name: 'Rich Rum Cake',
     weight: '500g',
     price: 675,
-    shelfLife: '20–30 days',
+    shelfLife: '6 to 8 months (kept in cool, dry place)',
     badge: 'Bestseller',
     description: 'Dark, moist spiced fruit cake soaked in aged rum with toasted nuts and caramelized warmth.',
-    image: `${IMG_BASE}Luxurious%20Christmas%20Rum%20Cake%20Advertisement.png`,
+    // IMAGE UPDATED: Generic studio shot, no visible wine bottles.
+    image: `${IMG_BASE}Luxurious%20Christmas%20Rum%20Cake_GenericStudio_NoWine.png`,
   },
   {
-    id: 'fruit-cake',
-    name: 'Fruit Cake',
+    id: 'christmas-fruit-cake',
+    name: 'Christmas Fruit Cake',
     weight: '500g',
     price: 475,
-    shelfLife: '15–20 days',
+    shelfLife: '6 to 8 months (kept in cool, dry place)',
     badge: 'Non-Alcoholic',
     description: 'Richly studded with candied peel, raisins, cherries, and warm holiday spices.',
-    image: `${IMG_BASE}Festive%20Christmas%20Fruit%20Cake%20Advertisement.png`,
+    // IMAGE UPDATED: Clean bakery shot, no visible wine bottles.
+    image: `${IMG_BASE}Festive%20Christmas%20Fruit%20Cake_BakeryShot_NoWine.png`,
   },
   {
-    id: 'rum-balls',
-    name: 'Rum Balls',
+    id: 'plain-sponge-cake',
+    name: 'Plain Sponge Cake',
+    weight: 'Customised on order',
+    price: 0,
+    customOrder: true,
+    shelfLife: '6 to 8 months (kept in cool, dry place)',
+    badge: 'Classic Tea-Time',
+    description: 'Light, buttery vanilla sponge baked fresh to order—customised to your preferred weight and occasion.',
+    image: `${IMG_BASE}Festive%20Plain%20Sponge%20Cake_Advertisement.png`,
+  },
+  {
+    id: 'coconut-rum-balls',
+    name: 'Coconut Rum Balls',
     weight: 'Box of 5',
     price: 200,
-    shelfLife: '10–14 days',
+    shelfLife: '6 to 8 months (kept in cool, dry place)',
     badge: 'Party Treat',
     description: 'Velvety chocolate-rum truffles rolled in snow-white desiccated coconut.',
     image: `${IMG_BASE}Festive%20Coconut%20Rum%20Balls.png`,
   },
   {
-    id: 'sponge-cake',
-    name: 'Sponge Cake',
-    weight: 'Customised on order',
-    price: 0,
-    customOrder: true,
-    shelfLife: '7–10 days',
-    badge: 'Made to Order',
-    description: 'Light, buttery vanilla sponge baked fresh to order—customised to your preferred weight and occasion.',
-    image: `${IMG_BASE}Festive%20Plain%20Sponge%20Cake%20Advertisement.png`,
-  },
-  {
-    id: 'festive-snack',
-    name: 'Festive Snack',
-    weight: 'Stall Pickup',
-    price: 0,
-    whatsappStallOnly: true,
-    shelfLife: 'Fresh at stall',
-    badge: 'Stall Special',
-    description: 'Savory festive snack available to request on WhatsApp for pickup at the BreadznBakez stall.',
-    image: SNACK_IMAGE_URL,
+    id: 'traditional-grape-juice',
+    name: 'Grape Meritt',
+    weight: '650ml bottle',
+    price: 650,
+    shelfLife: '6 to 8 months (kept in cool, dry place)',
+    badge: 'Homemade Festive',
+    description: 'Slow-simmered dark Bangalore blue grape holiday drink spiced with cinnamon and clove.',
+    // IMAGE UPDATED: Studio product shot, no visible wine bottles.
+    image: `${IMG_BASE}Traditional%20Grape%20Juice_ProductShot_NoWine.png`,
   },
 ];
 
@@ -135,7 +135,7 @@ function Storefront() {
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
 
   const cartItems = useMemo(() => {
-    return MENU_ITEMS.filter((p) => !p.whatsappStallOnly && (cart[p.id] || 0) > 0).map((p) => ({
+    return MENU_ITEMS.filter((p) => (cart[p.id] || 0) > 0).map((p) => ({
       ...p,
       qty: cart[p.id],
     }));
@@ -155,17 +155,6 @@ function Storefront() {
       }
       return { ...prev, [id]: next };
     });
-  };
-
-  const buildSnackWhatsAppLink = (item: Product) => {
-    const message = [
-      `Hi BreadznBakez! I would like to request the ${item.name} for pickup at the stall.`,
-      customerName.trim() ? `Name: ${customerName.trim()}` : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    return `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
   };
 
   const handleModeChange = (nextMode: FulfillmentMode) => {
@@ -255,8 +244,6 @@ function Storefront() {
       )
       .join('\n');
 
-    const hasCustom = order.items.some((i) => i.customOrder || i.price === 0);
-
     const lines = [
       `BreadznBakez — order confirmed`,
       ``,
@@ -272,7 +259,7 @@ function Storefront() {
       ``,
       itemLines,
       ``,
-      `Total: ₹${order.total_amount}${hasCustom ? ' + Custom Sponge Cake' : ''}`,
+      `Total: ₹${order.total_amount}${hasCustomItem ? ' + Custom Sponge Cake' : ''}`,
       `Payment: ${order.payment_method}`,
       `Payment status: ${order.payment_status}`,
       order.utr_reference ? `UPI Ref: ${order.utr_reference}` : null,
@@ -337,7 +324,7 @@ function Storefront() {
               Warm Christmas Classics, Baked to Order.
             </h1>
             <p className="mt-4 text-[#E6D8C5] text-base leading-relaxed">
-              Handcrafted Rich Rum Cakes, traditional Fruit Cakes, custom Sponge Cakes, Rum Balls, and festive stall snacks—available for stall pickup at{' '}
+              Handcrafted Rich Rum Cakes, traditional Fruit Cakes, custom Sponge Cakes, Rum Balls, and Grape Meritt—available for stall pickup at{' '}
               <strong className="text-[#F2C97D]">The Tabernacles 2026</strong>, Hyderabad delivery, or pan-India shipping.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -404,7 +391,7 @@ function Storefront() {
             Holiday Pre-Order Menu
           </span>
           <h2 className="font-serif text-3xl md:text-4xl font-bold mt-1">
-            Festive Cakes, Treats &amp; Stall Snacks
+            Festive Cakes, Treats &amp; Traditional Drinks
           </h2>
         </div>
 
@@ -432,11 +419,7 @@ function Storefront() {
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="font-serif text-2xl font-bold text-[#23140E]">{item.name}</h3>
-                      {item.whatsappStallOnly ? (
-                        <span className="font-bold text-xs uppercase tracking-wide text-[#1E7E48] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
-                          Stall Pickup
-                        </span>
-                      ) : item.customOrder ? (
+                      {item.customOrder ? (
                         <span className="font-bold text-xs uppercase tracking-wide text-[#7E1F24] bg-[#FFF4F2] border border-[#7E1F24]/30 px-2.5 py-1 rounded-full shrink-0">
                           Customised on order
                         </span>
@@ -445,28 +428,17 @@ function Storefront() {
                       )}
                     </div>
                     <p className="text-xs text-[#7A6252] mt-0.5">
-                      {item.whatsappStallOnly ? (
-                        <>WhatsApp request • {item.shelfLife}</>
-                      ) : item.customOrder ? (
-                        <>Customised on order • Shelf life: {item.shelfLife}</>
+                      {item.customOrder ? (
+                        <>Customised on order • {item.shelfLife}</>
                       ) : (
-                        <>Pack: {item.weight} • Shelf life: {item.shelfLife}</>
+                        <>Pack: {item.weight} • {item.shelfLife}</>
                       )}
                     </p>
                     <p className="text-sm text-[#4A3529] mt-2.5 leading-relaxed">{item.description}</p>
                   </div>
 
                   <div className="mt-5 pt-4 border-t border-[#F0E6D8] flex items-center justify-between">
-                    {item.whatsappStallOnly ? (
-                      <a
-                        href={buildSnackWhatsAppLink(item)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full bg-[#1E7E48] hover:bg-[#17663A] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-2"
-                      >
-                        <MessageCircle className="w-4 h-4" /> Request on WhatsApp (Stall Pickup)
-                      </a>
-                    ) : qty === 0 ? (
+                    {qty === 0 ? (
                       <button
                         onClick={() => updateQty(item.id, 1)}
                         className="w-full bg-[#7E1F24] hover:bg-[#96262C] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"
