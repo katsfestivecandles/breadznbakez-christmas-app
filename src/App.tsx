@@ -15,15 +15,16 @@ import {
   MapPin,
   Truck,
   Package,
+  MessageCircle,
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
-// NOTE: Ensure image filenames ending in "_NoWine.png" exist in your ImageKit media library.
 const IMG_BASE = 'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/';
 const LOGO_URL = `${IMG_BASE}Logo`;
-const HERO_BANNER_URL = `${IMG_BASE}Warm%20Christmas%20Bakery%20Menu%20Banner.png`;
+const HERO_BANNER_URL = `${IMG_BASE}Festive%20Bakery%20Specials%202026.png`;
 const QR_CODE_URL = `${IMG_BASE}QR%20code.jpeg`;
 const STORE_WHATSAPP = '918309439159';
+const SHELF_LIFE_TEXT = '6 to 8 months (kept in cool, dry place)';
 
 interface Product {
   id: string;
@@ -31,6 +32,7 @@ interface Product {
   weight: string;
   price: number;
   customOrder?: boolean;
+  whatsappSnack?: boolean;
   shelfLife: string;
   badge: string;
   description: string;
@@ -43,54 +45,63 @@ const MENU_ITEMS: Product[] = [
     name: 'Rich Rum Cake',
     weight: '500g',
     price: 675,
-    shelfLife: '6 to 8 months (kept in cool, dry place)',
+    shelfLife: SHELF_LIFE_TEXT,
     badge: 'Bestseller',
-    description: 'Dark, moist spiced fruit cake soaked in aged rum with toasted nuts and caramelized warmth.',
-    // IMAGE UPDATED: Generic studio shot, no visible wine bottles.
-    image: `${IMG_BASE}Luxurious%20Christmas%20Rum%20Cake_GenericStudio_NoWine.png`,
+    description: 'Dark, moist spiced fruit cake soaked in aged rum with toasted nuts, cherries, and walnuts.',
+    image: `${IMG_BASE}Rich%20Rum%20Cake%20with%20Cherries%20and%20Walnuts.png`,
   },
   {
-    id: 'christmas-fruit-cake',
-    name: 'Christmas Fruit Cake',
+    id: 'fruit-cake',
+    name: 'Fruit Cake',
     weight: '500g',
     price: 475,
-    shelfLife: '6 to 8 months (kept in cool, dry place)',
+    shelfLife: SHELF_LIFE_TEXT,
     badge: 'Non-Alcoholic',
     description: 'Richly studded with candied peel, raisins, cherries, and warm holiday spices.',
-    // IMAGE UPDATED: Clean bakery shot, no visible wine bottles.
-    image: `${IMG_BASE}Festive%20Christmas%20Fruit%20Cake_BakeryShot_NoWine.png`,
+    image: `${IMG_BASE}Festive%20Christmas%20Fruit%20Cake%20in%20Gold%20Glow.png`,
   },
   {
-    id: 'plain-sponge-cake',
-    name: 'Plain Sponge Cake',
+    id: 'rum-balls',
+    name: 'Rum Balls',
+    weight: 'Box of 5',
+    price: 200,
+    shelfLife: SHELF_LIFE_TEXT,
+    badge: 'Party Treat',
+    description: 'Velvety chocolate-rum truffles rolled in snow-white desiccated coconut.',
+    image: `${IMG_BASE}Christmas%20Rum%20Balls%20Dessert%20Display.png`,
+  },
+  {
+    id: 'sponge-cake',
+    name: 'Sponge Cake',
     weight: 'Customised on order',
     price: 0,
     customOrder: true,
-    shelfLife: '6 to 8 months (kept in cool, dry place)',
-    badge: 'Classic Tea-Time',
+    shelfLife: SHELF_LIFE_TEXT,
+    badge: 'Made to Order',
     description: 'Light, buttery vanilla sponge baked fresh to order—customised to your preferred weight and occasion.',
-    image: `${IMG_BASE}Festive%20Plain%20Sponge%20Cake_Advertisement.png`,
+    image: `${IMG_BASE}Rustic%20Plain%20Sponge%20Cake%20Advertisement.png`,
   },
   {
-    id: 'coconut-rum-balls',
-    name: 'Coconut Rum Balls',
-    weight: 'Box of 5',
-    price: 200,
-    shelfLife: '6 to 8 months (kept in cool, dry place)',
-    badge: 'Party Treat',
-    description: 'Velvety chocolate-rum truffles rolled in snow-white desiccated coconut.',
-    image: `${IMG_BASE}Festive%20Coconut%20Rum%20Balls.png`,
+    id: 'chicken-pops-cutlets',
+    name: 'Chicken Pops & Cutlets',
+    weight: 'Stall Pickup',
+    price: 0,
+    whatsappSnack: true,
+    shelfLife: SHELF_LIFE_TEXT,
+    badge: 'Stall Snack',
+    description: 'Savory festive chicken pop balls and cutlets—request directly on WhatsApp for stall pickup.',
+    image: `${IMG_BASE}Chicken%20Pop%20Balls%20&%20Cutlets.png`,
   },
   {
-    id: 'traditional-grape-juice',
-    name: 'Grape Meritt',
-    weight: '650ml bottle',
-    price: 650,
-    shelfLife: '6 to 8 months (kept in cool, dry place)',
-    badge: 'Homemade Festive',
-    description: 'Slow-simmered dark Bangalore blue grape holiday drink spiced with cinnamon and clove.',
-    // IMAGE UPDATED: Studio product shot, no visible wine bottles.
-    image: `${IMG_BASE}Traditional%20Grape%20Juice_ProductShot_NoWine.png`,
+    id: 'beef-pops-cutlets',
+    name: 'Beef Pops & Cutlets',
+    weight: 'Stall Pickup',
+    price: 0,
+    whatsappSnack: true,
+    shelfLife: SHELF_LIFE_TEXT,
+    badge: 'Stall Snack',
+    description: 'Spiced festive beef pop balls and cutlets—request directly on WhatsApp for stall pickup.',
+    image: `${IMG_BASE}BreadznBakez%20Beef%20Specials.png`,
   },
 ];
 
@@ -135,7 +146,7 @@ function Storefront() {
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
 
   const cartItems = useMemo(() => {
-    return MENU_ITEMS.filter((p) => (cart[p.id] || 0) > 0).map((p) => ({
+    return MENU_ITEMS.filter((p) => !p.whatsappSnack && (cart[p.id] || 0) > 0).map((p) => ({
       ...p,
       qty: cart[p.id],
     }));
@@ -155,6 +166,18 @@ function Storefront() {
       }
       return { ...prev, [id]: next };
     });
+  };
+
+  const buildSnackWhatsAppLink = (item: Product) => {
+    const message = [
+      `Hi BreadznBakez! I would like to request ${item.name} for pickup at the stall.`,
+      customerName.trim() ? `Name: ${customerName.trim()}` : null,
+      customerPhone.trim() ? `Phone: ${customerPhone.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    return `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
   };
 
   const handleModeChange = (nextMode: FulfillmentMode) => {
@@ -244,6 +267,8 @@ function Storefront() {
       )
       .join('\n');
 
+    const hasCustom = order.items.some((i) => i.customOrder || i.price === 0);
+
     const lines = [
       `BreadznBakez — order confirmed`,
       ``,
@@ -259,7 +284,7 @@ function Storefront() {
       ``,
       itemLines,
       ``,
-      `Total: ₹${order.total_amount}${hasCustomItem ? ' + Custom Sponge Cake' : ''}`,
+      `Total: ₹${order.total_amount}${hasCustom ? ' + Custom Sponge Cake' : ''}`,
       `Payment: ${order.payment_method}`,
       `Payment status: ${order.payment_status}`,
       order.utr_reference ? `UPI Ref: ${order.utr_reference}` : null,
@@ -324,7 +349,7 @@ function Storefront() {
               Warm Christmas Classics, Baked to Order.
             </h1>
             <p className="mt-4 text-[#E6D8C5] text-base leading-relaxed">
-              Handcrafted Rich Rum Cakes, traditional Fruit Cakes, custom Sponge Cakes, Rum Balls, and Grape Meritt—available for stall pickup at{' '}
+              Handcrafted Rich Rum Cakes, traditional Fruit Cakes, custom Sponge Cakes, Rum Balls, and festive stall snacks—available for stall pickup at{' '}
               <strong className="text-[#F2C97D]">The Tabernacles 2026</strong>, Hyderabad delivery, or pan-India shipping.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -349,7 +374,7 @@ function Storefront() {
           <div className="rounded-2xl overflow-hidden border border-[#D4A44C]/30 shadow-2xl bg-[#1B110C]">
             <img
               src={HERO_BANNER_URL}
-              alt="BreadznBakez Warm Christmas Bakery Menu"
+              alt="BreadznBakez Festive Bakery Specials 2026"
               className="w-full h-auto object-contain"
             />
           </div>
@@ -391,7 +416,7 @@ function Storefront() {
             Holiday Pre-Order Menu
           </span>
           <h2 className="font-serif text-3xl md:text-4xl font-bold mt-1">
-            Festive Cakes, Treats &amp; Traditional Drinks
+            Festive Cakes, Treats &amp; Stall Snacks
           </h2>
         </div>
 
@@ -419,7 +444,11 @@ function Storefront() {
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="font-serif text-2xl font-bold text-[#23140E]">{item.name}</h3>
-                      {item.customOrder ? (
+                      {item.whatsappSnack ? (
+                        <span className="font-bold text-xs uppercase tracking-wide text-[#1E7E48] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
+                          Stall Pickup
+                        </span>
+                      ) : item.customOrder ? (
                         <span className="font-bold text-xs uppercase tracking-wide text-[#7E1F24] bg-[#FFF4F2] border border-[#7E1F24]/30 px-2.5 py-1 rounded-full shrink-0">
                           Customised on order
                         </span>
@@ -428,7 +457,9 @@ function Storefront() {
                       )}
                     </div>
                     <p className="text-xs text-[#7A6252] mt-0.5">
-                      {item.customOrder ? (
+                      {item.whatsappSnack ? (
+                        <>WhatsApp request • {item.shelfLife}</>
+                      ) : item.customOrder ? (
                         <>Customised on order • {item.shelfLife}</>
                       ) : (
                         <>Pack: {item.weight} • {item.shelfLife}</>
@@ -438,7 +469,16 @@ function Storefront() {
                   </div>
 
                   <div className="mt-5 pt-4 border-t border-[#F0E6D8] flex items-center justify-between">
-                    {qty === 0 ? (
+                    {item.whatsappSnack ? (
+                      <a
+                        href={buildSnackWhatsAppLink(item)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-full bg-[#1E7E48] hover:bg-[#17663A] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-2"
+                      >
+                        <MessageCircle className="w-4 h-4" /> Request on WhatsApp (Stall Pickup)
+                      </a>
+                    ) : qty === 0 ? (
                       <button
                         onClick={() => updateQty(item.id, 1)}
                         className="w-full bg-[#7E1F24] hover:bg-[#96262C] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"
