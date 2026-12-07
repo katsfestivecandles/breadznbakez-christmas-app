@@ -34,7 +34,13 @@ import {
 type PageView = 'store' | 'blog' | 'about' | 'disclosure' | 'privacy' | 'terms' | 'admin';
 type DeliveryMode = 'hyderabad' | 'outstation';
 type PaymentMethod = 'upi' | 'cod';
-type OrderStatus = 'Pending UPI' | 'COD Pending' | 'Paid & Confirmed' | 'Dispatched' | 'Delivered';
+type OrderStatus =
+  | 'Pending UPI'
+  | 'COD Pending'
+  | 'Paid & Confirmed'
+  | 'Packed'
+  | 'Dispatched'
+  | 'Delivered';
 
 interface Product {
   id: string;
@@ -102,6 +108,7 @@ interface BlogPost {
 const ADMIN_PASSCODE = '1987';
 const DEFAULT_UPI_ID = '8309439159@ybl';
 const DEFAULT_PAYEE_NAME = 'BreadznBakez';
+const DEFAULT_FACEBOOK_REVIEW_URL = 'https://www.facebook.com/BreadznBakez';
 const UPI_QR_IMAGE_URL =
   'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/QR%20code.jpeg?updatedAt=1796149160326';
 const WHATSAPP_PRIMARY = '918309439159';
@@ -367,6 +374,10 @@ export function App() {
     if (typeof window === 'undefined') return DEFAULT_PAYEE_NAME;
     return localStorage.getItem('bnb_payee_name') || DEFAULT_PAYEE_NAME;
   });
+  const [facebookReviewUrl, setFacebookReviewUrl] = useState<string>(() => {
+    if (typeof window === 'undefined') return DEFAULT_FACEBOOK_REVIEW_URL;
+    return localStorage.getItem('bnb_fb_review_url') || DEFAULT_FACEBOOK_REVIEW_URL;
+  });
   const [orders, setOrders] = useState<CustomerOrder[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -409,6 +420,11 @@ export function App() {
       localStorage.setItem('bnb_payee_name', payeeName);
     } catch {}
   }, [payeeName]);
+  useEffect(() => {
+    try {
+      localStorage.setItem('bnb_fb_review_url', facebookReviewUrl);
+    } catch {}
+  }, [facebookReviewUrl]);
   useEffect(() => {
     try {
       localStorage.setItem('bnb_orders', JSON.stringify(orders));
@@ -680,10 +696,61 @@ export function App() {
     setWhatsappImportText('');
   };
 
+  const getCustomerWhatsAppPhone = (order: CustomerOrder) => {
+    const cleanPhone = order.customerPhone.replace(/\D/g, '');
+    return cleanPhone.length === 10
+      ? `91${cleanPhone}`
+      : cleanPhone.length >= 11
+        ? cleanPhone
+        : WHATSAPP_PRIMARY;
+  };
+
+  const openPackedWhatsApp = (order: CustomerOrder) => {
+    const targetPhone = getCustomerWhatsAppPhone(order);
+    const msg = [
+      `Hello ${order.customerName}! Your BreadznBakez order *${order.orderId}* is now *Packed* and getting ready for dispatch.`,
+      `Items: ${order.itemsSummary}`,
+      `Delivery Mode: ${order.deliveryMode === 'hyderabad' ? 'Hyderabad Local' : 'Outstation Courier'}`,
+      `Reminder: Delivery charges are payable directly to the delivery partner.`,
+      `Thank you for ordering from BreadznBakez!`,
+    ].join('\n');
+    window.open(
+      `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
+  const openDeliveredWhatsApp = (order: CustomerOrder) => {
+    const targetPhone = getCustomerWhatsAppPhone(order);
+    const reviewLink = facebookReviewUrl.trim() || DEFAULT_FACEBOOK_REVIEW_URL;
+    const msg = [
+      `Hello ${order.customerName}! Your BreadznBakez order *${order.orderId}* has been *Delivered*.`,
+      `Items: ${order.itemsSummary}`,
+      `We hope you enjoy your festive treats! If you loved them, please leave us a review on Facebook:`,
+      reviewLink,
+      `Thank you for ordering from BreadznBakez!`,
+    ].join('\n');
+    window.open(
+      `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
   const updateOrderStatus = (orderId: string, nextStatus: OrderStatus) => {
+    const targetOrder = orders.find((o) => o.orderId === orderId);
     setOrders((prev) =>
       prev.map((o) => (o.orderId === orderId ? { ...o, status: nextStatus } : o))
     );
+    if (targetOrder) {
+      const updatedOrder: CustomerOrder = { ...targetOrder, status: nextStatus };
+      if (nextStatus === 'Packed') {
+        openPackedWhatsApp(updatedOrder);
+      } else if (nextStatus === 'Delivered') {
+        openDeliveredWhatsApp(updatedOrder);
+      }
+    }
   };
 
   const deleteOrder = (orderId: string) => {
@@ -691,23 +758,20 @@ export function App() {
   };
 
   const buildCustomerUpdateWhatsAppUrl = (order: CustomerOrder) => {
-    const cleanPhone = order.customerPhone.replace(/\D/g, '');
-    const targetPhone =
-      cleanPhone.length === 10
-        ? `91${cleanPhone}`
-        : cleanPhone.length >= 11
-          ? cleanPhone
-          : WHATSAPP_PRIMARY;
-    const msg = [
+    const targetPhone = getCustomerWhatsAppPhone(order);
+    const reviewLink = facebookReviewUrl.trim() || DEFAULT_FACEBOOK_REVIEW_URL;
+    const lines = [
       `Hello ${order.customerName}! Update on your BreadznBakez order *${order.orderId}*:`,
       `Status: *${order.status}*`,
       `Payment: *${order.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Online UPI'}*`,
       `Items: ${order.itemsSummary}`,
       `Items Subtotal: ₹${order.subtotal}`,
-      `Reminder: Delivery charges are payable directly to the delivery partner upon dispatch/arrival.`,
+      order.status === 'Delivered'
+        ? `Your order is delivered! Please share your review on Facebook: ${reviewLink}`
+        : `Reminder: Delivery charges are payable directly to the delivery partner upon dispatch/arrival.`,
       `Thank you for ordering from BreadznBakez!`,
-    ].join('\n');
-    return `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`;
+    ];
+    return `https://wa.me/${targetPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
   const handlePublishNewBlog = (e: React.FormEvent) => {
@@ -1231,7 +1295,7 @@ export function App() {
                       }`}
                     >
                       <Settings className="w-4 h-4" />
-                      UPI Settings
+                      UPI &amp; Review Settings
                     </button>
                   </div>
                 </div>
@@ -1296,6 +1360,7 @@ export function App() {
                                   <option value="Pending UPI">Pending UPI</option>
                                   <option value="COD Pending">COD Pending</option>
                                   <option value="Paid & Confirmed">Paid &amp; Confirmed</option>
+                                  <option value="Packed">Packed</option>
                                   <option value="Dispatched">Dispatched</option>
                                   <option value="Delivered">Delivered</option>
                                 </select>
@@ -1343,7 +1408,44 @@ export function App() {
                               </div>
                             </div>
 
-                            <div className="pt-1">
+                            <div className="pt-1 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const packedOrder: CustomerOrder = { ...order, status: 'Packed' };
+                                  setOrders((prev) =>
+                                    prev.map((o) =>
+                                      o.orderId === order.orderId ? packedOrder : o
+                                    )
+                                  );
+                                  openPackedWhatsApp(packedOrder);
+                                }}
+                                className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-[#1a0f0a] text-xs font-semibold px-3.5 py-2 rounded-xl transition"
+                              >
+                                <Package className="w-3.5 h-3.5" />
+                                Mark Packed &amp; Notify Client
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const deliveredOrder: CustomerOrder = {
+                                    ...order,
+                                    status: 'Delivered',
+                                  };
+                                  setOrders((prev) =>
+                                    prev.map((o) =>
+                                      o.orderId === order.orderId ? deliveredOrder : o
+                                    )
+                                  );
+                                  openDeliveredWhatsApp(deliveredOrder);
+                                }}
+                                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                Mark Delivered + FB Review Link
+                              </button>
+
                               <a
                                 href={buildCustomerUpdateWhatsAppUrl(order)}
                                 target="_blank"
@@ -1427,7 +1529,7 @@ export function App() {
                 {adminTab === 'settings' && (
                   <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 space-y-4 max-w-lg">
                     <h2 className="text-lg font-serif font-bold text-amber-200">
-                      PhonePe / UPI QR Configuration
+                      PhonePe / UPI &amp; Facebook Review Configuration
                     </h2>
                     <div className="space-y-1.5">
                       <label className="text-xs text-amber-300">UPI ID (VPA)</label>
@@ -1444,6 +1546,18 @@ export function App() {
                         type="text"
                         value={payeeName}
                         onChange={(e) => setPayeeName(e.target.value)}
+                        className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2 text-sm text-amber-100"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-amber-300">
+                        Facebook Review Link (Sent on Delivery)
+                      </label>
+                      <input
+                        type="url"
+                        value={facebookReviewUrl}
+                        onChange={(e) => setFacebookReviewUrl(e.target.value)}
+                        placeholder="https://www.facebook.com/BreadznBakez"
                         className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2 text-sm text-amber-100"
                       />
                     </div>
