@@ -76,7 +76,7 @@ const BRAND_LOGO_URL =
   'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Logo?updatedAt=1796155499050';
 
 const RUM_BALLS_IMAGE_URL =
-  'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Logo?updatedAt=1796155499050';
+  'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Christmas%20Rum%20Balls%20Dessert%20Display.png?updatedAt=1796466509321';
 
 const PRODUCTS: Product[] = [
   {
