@@ -105,8 +105,10 @@ const UPI_QR_IMAGE_URL =
   'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/QR%20code.jpeg?updatedAt=1796149160326';
 const WHATSAPP_PRIMARY = '918309439159';
 const WHATSAPP_SECONDARY = '917032898937';
+const WHATSAPP_TERTIARY = '919949896890';
 const PHONE_PRIMARY_DISPLAY = '+91 83094 39159';
 const PHONE_SECONDARY_DISPLAY = '+91 70328 98937';
+const PHONE_TERTIARY_DISPLAY = '+91 99498 96890';
 const CONTACT_EMAIL = 'katsfestivecandles@gmail.com';
 const BRAND_LOGO_URL =
   'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Logo?updatedAt=1796155499050';
@@ -461,7 +463,7 @@ export function App() {
       url: 'https://breadznbakez.katsfestivecandles.shop/',
       logo: BRAND_LOGO_URL,
       email: CONTACT_EMAIL,
-      telephone: [PHONE_PRIMARY_DISPLAY, PHONE_SECONDARY_DISPLAY],
+      telephone: [PHONE_PRIMARY_DISPLAY, PHONE_SECONDARY_DISPLAY, PHONE_TERTIARY_DISPLAY],
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Secunderabad / Hyderabad',
@@ -737,13 +739,20 @@ export function App() {
     <div className="min-h-screen bg-[#1a0f0a] text-[#fdf6e9] flex flex-col font-sans">
       <div className="bg-[#7c1d1d] text-[#fdf6e9] text-xs sm:text-sm py-2.5 px-4 border-b border-amber-500/30">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-3">
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <a
               href={`tel:+${WHATSAPP_PRIMARY}`}
               className="inline-flex items-center gap-1.5 font-semibold hover:text-amber-200 underline underline-offset-2"
             >
               <Phone className="w-3.5 h-3.5" />
               Call to Order: {PHONE_PRIMARY_DISPLAY}
+            </a>
+            <span className="text-amber-300/60">|</span>
+            <a
+              href={`tel:+${WHATSAPP_TERTIARY}`}
+              className="inline-flex items-center gap-1.5 font-semibold hover:text-amber-200 underline underline-offset-2"
+            >
+              {PHONE_TERTIARY_DISPLAY}
             </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
@@ -1680,12 +1689,24 @@ export function App() {
                   <li className="flex items-center gap-2">
                     <Phone className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Alternate Phone / WhatsApp:{' '}
+                      Alternate Phone / WhatsApp 2:{' '}
                       <a
                         href={`tel:+${WHATSAPP_SECONDARY}`}
                         className="font-semibold underline text-amber-200"
                       >
                         {PHONE_SECONDARY_DISPLAY}
+                      </a>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Alternate Phone / WhatsApp 3:{' '}
+                      <a
+                        href={`tel:+${WHATSAPP_TERTIARY}`}
+                        className="font-semibold underline text-amber-200"
+                      >
+                        {PHONE_TERTIARY_DISPLAY}
                       </a>
                     </span>
                   </li>
@@ -1791,8 +1812,8 @@ export function App() {
               <p>
                 Orders can be paid via <strong>Online UPI</strong> or{' '}
                 <strong>Cash on Delivery (COD)</strong> and confirmed on <strong>WhatsApp</strong> (
-                {PHONE_PRIMARY_DISPLAY} / {PHONE_SECONDARY_DISPLAY}). Listed menu prices cover the
-                freshly baked product only.{' '}
+                {PHONE_PRIMARY_DISPLAY} / {PHONE_SECONDARY_DISPLAY} / {PHONE_TERTIARY_DISPLAY}).
+                Listed menu prices cover the freshly baked product only.{' '}
                 <strong>
                   All delivery and courier charges are to be paid directly by the customer to the
                   delivery partner
@@ -1871,9 +1892,15 @@ export function App() {
                   </a>
                 </div>
                 <div>
-                  Alternate Phone / WhatsApp:{' '}
+                  Alternate Phone / WhatsApp 2:{' '}
                   <a href={`tel:+${WHATSAPP_SECONDARY}`} className="underline">
                     {PHONE_SECONDARY_DISPLAY}
+                  </a>
+                </div>
+                <div>
+                  Alternate Phone / WhatsApp 3:{' '}
+                  <a href={`tel:+${WHATSAPP_TERTIARY}`} className="underline">
+                    {PHONE_TERTIARY_DISPLAY}
                   </a>
                 </div>
                 <div>
@@ -2213,13 +2240,22 @@ export function App() {
                   <MessageCircle className="w-4 h-4" />
                   Confirm Order on WhatsApp ({PHONE_PRIMARY_DISPLAY})
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleConfirmOrder(WHATSAPP_SECONDARY)}
-                  className="w-full bg-[#2a170e] hover:bg-[#361e12] border border-amber-500/30 text-amber-200 font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition"
-                >
-                  Alternate WhatsApp ({PHONE_SECONDARY_DISPLAY})
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleConfirmOrder(WHATSAPP_SECONDARY)}
+                    className="w-full bg-[#2a170e] hover:bg-[#361e12] border border-amber-500/30 text-amber-200 font-medium py-2.5 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition"
+                  >
+                    WhatsApp 2 ({PHONE_SECONDARY_DISPLAY})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleConfirmOrder(WHATSAPP_TERTIARY)}
+                    className="w-full bg-[#2a170e] hover:bg-[#361e12] border border-amber-500/30 text-amber-200 font-medium py-2.5 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition"
+                  >
+                    WhatsApp 3 ({PHONE_TERTIARY_DISPLAY})
+                  </button>
+                </div>
               </div>
             )}
           </div>
