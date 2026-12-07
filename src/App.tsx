@@ -96,7 +96,7 @@ interface BlogPost {
 }
 
 // === STORE & PAYMENT CONFIGURATION ===
-const ADMIN_PASSCODE = 'breadz2026';
+const ADMIN_PASSCODE = '1987';
 const DEFAULT_UPI_ID = '8309439159@ybl';
 const DEFAULT_PAYEE_NAME = 'BreadznBakez';
 const WHATSAPP_PRIMARY = '918309439159';
