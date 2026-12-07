@@ -19,6 +19,7 @@ import {
   MessageCircle,
   Info,
   Smartphone,
+  ListChecks,
 } from 'lucide-react';
 
 type PageView = 'store' | 'blog' | 'about' | 'disclosure' | 'privacy' | 'terms';
@@ -43,23 +44,40 @@ interface CartItem {
   customNote?: string;
 }
 
+interface RecommendedLinkItem {
+  id: string;
+  name: string;
+  category: string;
+  bestFor: string;
+  whyWeUseIt: string;
+  affiliateUrl: string;
+  ctaLabel?: string;
+}
+
 interface BlogPost {
   id: string;
   title: string;
   slug: string;
   date: string;
   readTime: string;
+  coverImage: string;
+  coverAlt: string;
+  directAnswer: string;
+  keyTakeaways: string[];
   excerpt: string;
-  content: string[];
-  recommendedGear: {
-    name: string;
-    whyWeUseIt: string;
-    amazonUrl: string;
+  sections: {
+    heading: string;
+    body: string[];
+    bullets?: string[];
   }[];
+  recommendedGear: RecommendedLinkItem[];
 }
 
-const LOGO_URL =
-  'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Christmas%20Rum%20Balls%20Dessert%20Display.png?updatedAt=1796466509321';
+const BRAND_LOGO_URL =
+  'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Logo?updatedAt=1796155499050';
+
+const RUM_BALLS_IMAGE_URL =
+  'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Logo?updatedAt=1796155499050';
 
 const PRODUCTS: Product[] = [
   {
@@ -97,8 +115,7 @@ const PRODUCTS: Product[] = [
     description:
       'Velvety dark chocolate and rum-infused cake truffles rolled in fine desiccated coconut and finished with a festive cherry crown.',
     shelfLife: '6–8 months in a cool, dry place',
-    image:
-      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Festive%20Christmas%20Fruit%20Cake%20in%20Gold%20Glow.png?updatedAt=1796466509696',
+    image: RUM_BALLS_IMAGE_URL,
   },
   {
     id: 'custom-sponge-cake',
@@ -123,53 +140,159 @@ const BLOG_POSTS: BlogPost[] = [
     slug: 'how-to-store-rum-fruit-cake',
     date: 'December 2026',
     readTime: '4 min read',
+    coverImage:
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rich%20Rum%20Cake%20with%20Cherries%20and%20Walnuts.png?updatedAt=1796466509714',
+    coverAlt: 'Rich Rum Cake with cherries and walnuts stored for festive gifting',
+    directAnswer:
+      'To keep Rich Rum Cake, Christmas Fruit Cake, and Rum Balls moist for 6 to 8 months, wrap the cake tightly in unbleached parchment paper and food-grade aluminium foil, seal it inside an airtight cake carrier with a lid, and slice only with a clean, dry serrated cake knife.',
+    keyTakeaways: [
+      'Airtight double-wrapping prevents crumb moisture loss and stops pantry odours from transferring.',
+      'Cool, dry pantry storage preserves dense fruit & rum cakes for 6–8 months without refrigeration drying them out.',
+      'Always use a clean, dry serrated cake knife when slicing and re-wrap exposed cut edges immediately.',
+    ],
     excerpt:
-      'Proper wrapping and airtight storage keep artisanal fruit cakes moist, rich, and aromatic for months. Here is our exact bakery storage method.',
-    content: [
-      'Traditional plum cakes, aged rum cakes, and dense fruit cakes actually improve in flavour over time as the dried fruits, spices, and moisture mellow together. However, exposure to air or humidity can quickly dry out the crumb.',
-      'Step 1: Wrap tightly in double-layered parchment paper first, followed by a snug layer of food-grade aluminium foil so no air pockets remain.',
-      'Step 2: Place the wrapped cake inside a heavy-duty airtight lock container away from direct sunlight, heat sources, or strong-smelling spices.',
-      'Step 3: Always use a clean, dry knife when slicing and immediately re-seal the cut edge with parchment paper.',
+      'Proper wrapping, airtight storage, and clean slicing keep artisanal fruit cakes moist, rich, and aromatic for months. Here is our exact bakery method.',
+    sections: [
+      {
+        heading: 'Why Fruit & Rum Cakes Last 6 to 8 Months',
+        body: [
+          'Dense festive fruit cakes, aged rum cakes, and chocolate-rum truffles have lower free moisture and richer fruit and spice preservation than frosted layer cakes. When sealed away from air and humidity, flavours actually deepen over several weeks.',
+        ],
+      },
+      {
+        heading: 'Step-by-Step Storage & Slicing Method',
+        body: [
+          'Follow this wrapping and serving routine to preserve moisture from the first slice to the last:',
+        ],
+        bullets: [
+          'Wrap snugly in unbleached baking parchment paper so glazed cherries and walnuts do not stick.',
+          'Add a tight outer layer of food-grade aluminium foil to block air and light exposure.',
+          'Store inside a locked cake carrier with a lid in a cool, dry cupboard away from direct sunlight.',
+          'Use a serrated bread/cake knife to slice cleanly through nuts and dried fruit without tearing the crumb.',
+        ],
+      },
     ],
     recommendedGear: [
       {
-        name: 'Airtight BPA-Free Cake Storage Container',
+        id: 'cake-carrier',
+        name: 'Cake Carrier with Lid',
+        category: 'Storage',
+        bestFor: 'Airtight multi-month storage & safe transport',
         whyWeUseIt:
-          'Prevents moisture loss and keeps pantry odours from affecting aged fruit cakes.',
-        amazonUrl: 'https://www.amazon.in/s?k=airtight+cake+storage+container&tag=yourtag-21',
+          'Keeps whole and sliced fruit cakes sealed away from humidity and pantry odours.',
+        affiliateUrl: 'https://link.amazon/B01Zw69tc',
+        ctaLabel: 'Check Price on Amazon',
       },
       {
-        name: 'Unbleached Baking Parchment Paper Rolls',
+        id: 'parchment-paper',
+        name: 'Unbleached Baking Parchment Paper',
+        category: 'Wrapping',
+        bestFor: 'Non-stick inner wrap & re-sealing cut slices',
         whyWeUseIt:
-          'Essential for wrapping rum cakes tightly without sticking to the glazed fruit topping.',
-        amazonUrl: 'https://www.amazon.in/s?k=unbleached+baking+parchment+paper&tag=yourtag-21',
+          'Protects fruit and cherry toppings while keeping cut cake edges from drying out.',
+        affiliateUrl: 'https://link.amazon/A0bsW9wtI',
+        ctaLabel: 'Check Price on Amazon',
+      },
+      {
+        id: 'aluminium-foil',
+        name: 'Food-Grade Aluminium Foil Roll',
+        category: 'Barrier Wrap',
+        bestFor: 'Outer moisture & air barrier after parchment',
+        whyWeUseIt:
+          'Creates a firm secondary seal around parchment-wrapped cakes for 6–8 month storage.',
+        affiliateUrl: 'https://link.amazon/B0he4VfW9',
+        ctaLabel: 'Check Price on Amazon',
+      },
+      {
+        id: 'cake-knife',
+        name: 'Serrated Bread & Cake Knife',
+        category: 'Serving',
+        bestFor: 'Clean slicing without tearing dense fruit crumb',
+        whyWeUseIt:
+          'Glides smoothly through walnuts, candied peel, and rich sponge without crumbling.',
+        affiliateUrl: 'https://link.amazon/B0iA6Lo0Q',
+        ctaLabel: 'Check Price on Amazon',
       },
     ],
   },
   {
     id: 'home-baking-essentials',
-    title: '5 Essential Baking Tools We Rely on for Even, Moist Sponge & Fruit Cakes',
+    title: '4 Essential Baking Tools We Rely on for Even, Moist Sponge & Fruit Cakes',
     slug: 'essential-baking-tools-sponge-fruit-cakes',
     date: 'December 2026',
     readTime: '5 min read',
+    coverImage:
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rustic%20Plain%20Sponge%20Cake%20Advertisement.png?updatedAt=1796466509329',
+    coverAlt: 'Freshly baked vanilla sponge cake for festive and celebration orders',
+    directAnswer:
+      'Consistent sponge and fruit cake results rely on four core tools: a digital kitchen weighing scale for gram-level accuracy, an anodized aluminium round cake tin for even oven heat, a silicone spatula set for gentle folding, and a wire cooling rack to prevent soggy bases.',
+    keyTakeaways: [
+      'Weighing flour, butter, and sugar in grams is far more accurate than volume scoops.',
+      'Heavy-gauge anodized aluminium pans conduct heat evenly without scorching dense fruit batters.',
+      'Cooling cakes on a wire cooling rack lets steam escape so the bottom crust stays crisp.',
+    ],
     excerpt:
-      'From heavy-gauge cake tins to accurate digital kitchen scales, small equipment upgrades make the biggest difference in crumb texture.',
-    content: [
-      'Whether you are baking a delicate vanilla sponge or a dense holiday fruit cake, uneven heat distribution and inaccurate flour measurements are the two biggest culprits behind sunken centres or dry edges.',
-      'Measuring ingredients by weight in grams rather than cups ensures every batch turns out identical. Pairing a digital scale with heavy-duty anodized aluminium round cake pans gives an even golden crust every time.',
+      'From heavy-gauge anodized cake tins to accurate digital scales and cooling racks, small equipment upgrades make the biggest difference in crumb texture.',
+    sections: [
+      {
+        heading: 'Precision vs. Guesswork in Home Baking',
+        body: [
+          'Cup measurements vary depending on how tightly flour or brown sugar is scooped. Weighing ingredients on a digital kitchen scale removes that guesswork so your vanilla sponge stays tender and your fruit cake bakes evenly from edge to centre.',
+        ],
+      },
+      {
+        heading: 'Core Tools for Reliable Bakes',
+        body: [
+          'Whether you bake holiday cakes or celebration sponges regularly, prioritise tools that control heat and handle batter gently:',
+        ],
+        bullets: [
+          'Digital kitchen weighing scale for repeatable flour, butter, and dried-fruit ratios.',
+          'Anodized aluminium round cake tin for uniform browning and steady internal baking.',
+          'Silicone spatula set to fold fruits and sponge batter cleanly without deflating air.',
+          'Wire cooling rack so warm cakes release steam evenly instead of sweating inside the tin.',
+        ],
+      },
     ],
     recommendedGear: [
       {
-        name: 'Digital Kitchen Weighing Scale (1g Precision)',
+        id: 'digital-scale',
+        name: 'Digital Kitchen Weighing Scale',
+        category: 'Measurement',
+        bestFor: 'Exact gram measurements for cakes & batter',
         whyWeUseIt:
-          'Ensures exact flour, butter, and dried-fruit ratios for consistent small-batch bakes.',
-        amazonUrl: 'https://www.amazon.in/s?k=digital+kitchen+weighing+scale+grams&tag=yourtag-21',
+          'Keeps crumb texture consistent across every batch without relying on volume cups.',
+        affiliateUrl: 'https://link.amazon/B00zcnMFE',
+        ctaLabel: 'Check Price on Amazon',
       },
       {
-        name: 'Heavy-Gauge Anodized Aluminium Round Cake Tin',
+        id: 'anodized-tin',
+        name: 'Anodized Aluminium Round Cake Tin',
+        category: 'Bakeware',
+        bestFor: 'Even oven heat for sponge & fruit cakes',
         whyWeUseIt:
-          'Distributes oven heat evenly so fruit cakes bake through without burning the edges.',
-        amazonUrl: 'https://www.amazon.in/s?k=anodized+aluminium+round+cake+tin&tag=yourtag-21',
+          'Distributes heat evenly so dense holiday cakes bake through without over-browning.',
+        affiliateUrl: 'https://link.amazon/B0aPhovul',
+        ctaLabel: 'Check Price on Amazon',
+      },
+      {
+        id: 'silicone-spatula',
+        name: 'Silicone Spatula Set',
+        category: 'Prep Tool',
+        bestFor: 'Gentle folding & scraping bowls clean',
+        whyWeUseIt:
+          'Helps fold dried fruits and sponge batter cleanly without scratching bakeware.',
+        affiliateUrl: 'https://link.amazon/B07SdSXbH',
+        ctaLabel: 'Check Price on Amazon',
+      },
+      {
+        id: 'cooling-rack',
+        name: 'Wire Cooling Rack',
+        category: 'Cooling',
+        bestFor: 'Airflow cooling to prevent soggy cake bottoms',
+        whyWeUseIt:
+          'Lets steam escape underneath freshly baked sponges and fruit cakes before wrapping.',
+        affiliateUrl: 'https://link.amazon/B0cwvnIPI',
+        ctaLabel: 'Check Price on Amazon',
       },
     ],
   },
@@ -194,6 +317,63 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activePage, selectedPost]);
+
+  useEffect(() => {
+    const scriptId = 'breadznbakez-jsonld';
+    let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.id = scriptId;
+      scriptEl.type = 'application/ld+json';
+      document.head.appendChild(scriptEl);
+    }
+
+    const baseSchema: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'Bakery',
+      name: 'BreadznBakez — Cakes & More…',
+      alternateName: 'BreadznBakez',
+      url: 'https://breadznbakez.katsfestivecandles.shop/',
+      logo: BRAND_LOGO_URL,
+      email: CONTACT_EMAIL,
+      telephone: [PHONE_PRIMARY_DISPLAY, PHONE_SECONDARY_DISPLAY],
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Secunderabad / Hyderabad',
+        addressRegion: 'Telangana',
+        addressCountry: 'IN',
+      },
+      areaServed: ['Hyderabad', 'Secunderabad', 'India'],
+    };
+
+    if (activePage === 'blog' && selectedPost) {
+      scriptEl.textContent = JSON.stringify([
+        baseSchema,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: selectedPost.title,
+          description: selectedPost.directAnswer,
+          image: selectedPost.coverImage,
+          datePublished: '2026-12-01',
+          author: {
+            '@type': 'Organization',
+            name: 'BreadznBakez — Cakes & More…',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'BreadznBakez — Cakes & More…',
+            logo: {
+              '@type': 'ImageObject',
+              url: BRAND_LOGO_URL,
+            },
+          },
+        },
+      ]);
+    } else {
+      scriptEl.textContent = JSON.stringify(baseSchema);
+    }
   }, [activePage, selectedPost]);
 
   const addToCart = (product: Product, note?: string) => {
@@ -292,9 +472,9 @@ export function App() {
             className="text-left group flex items-center gap-3"
           >
             <img
-              src={LOGO_URL}
+              src={BRAND_LOGO_URL}
               alt="BreadznBakez — Cakes & More logo"
-              className="w-11 h-11 rounded-full object-cover border border-amber-400/50 shrink-0"
+              className="w-12 h-12 rounded-full object-cover border-2 border-amber-400/60 shrink-0 bg-[#24130b]"
             />
             <div>
               <div className="text-2xl sm:text-3xl font-serif font-bold tracking-wide text-amber-300 group-hover:text-amber-200 transition">
@@ -542,7 +722,7 @@ export function App() {
               </div>
             </section>
 
-            {/* Baking Blog Preview Strip */}
+            {/* Visually Appealing Baking Blog Preview Strip */}
             <section className="max-w-6xl mx-auto px-4 pb-14">
               <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -566,26 +746,38 @@ export function App() {
                   {BLOG_POSTS.map((post) => (
                     <article
                       key={post.id}
-                      className="bg-[#1a0f0a] border border-amber-500/20 rounded-xl p-5 flex flex-col justify-between space-y-4"
+                      className="bg-[#1a0f0a] border border-amber-500/20 rounded-xl overflow-hidden flex flex-col justify-between hover:border-amber-400/40 transition"
                     >
-                      <div className="space-y-2">
-                        <div className="text-xs text-amber-400">
-                          {post.date} • {post.readTime}
+                      <div>
+                        <div className="h-44 overflow-hidden bg-[#120905]">
+                          <img
+                            src={post.coverImage}
+                            alt={post.coverAlt}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
                         </div>
-                        <h3 className="text-lg font-serif font-bold text-amber-200">
-                          {post.title}
-                        </h3>
-                        <p className="text-sm text-amber-100/75">{post.excerpt}</p>
+                        <div className="p-5 space-y-2">
+                          <div className="text-xs text-amber-400">
+                            {post.date} • {post.readTime}
+                          </div>
+                          <h3 className="text-lg font-serif font-bold text-amber-200 leading-snug">
+                            {post.title}
+                          </h3>
+                          <p className="text-sm text-amber-100/75">{post.excerpt}</p>
+                        </div>
                       </div>
-                      <button
-                        onClick={() => {
-                          setSelectedPost(post);
-                          setActivePage('blog');
-                        }}
-                        className="self-start text-xs font-semibold uppercase tracking-wider text-amber-300 hover:text-amber-200"
-                      >
-                        Read Guide →
-                      </button>
+                      <div className="px-5 pb-5">
+                        <button
+                          onClick={() => {
+                            setSelectedPost(post);
+                            setActivePage('blog');
+                          }}
+                          className="text-xs font-semibold uppercase tracking-wider text-amber-300 hover:text-amber-200"
+                        >
+                          Read Guide →
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -594,7 +786,7 @@ export function App() {
           </>
         )}
 
-        {/* Google & Amazon Associates Compliant Baking Blog View */}
+        {/* SEO, AEO & GEO Optimized Baking Blog View */}
         {activePage === 'blog' && (
           <section className="max-w-4xl mx-auto px-4 py-12 space-y-8">
             <div className="bg-amber-500/10 border border-amber-400/30 rounded-xl p-4 text-xs sm:text-sm text-amber-100/90">
@@ -611,60 +803,149 @@ export function App() {
             </div>
 
             {selectedPost ? (
-              <article className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-6">
-                <button
-                  onClick={() => setSelectedPost(null)}
-                  className="inline-flex items-center gap-2 text-sm text-amber-300 hover:text-amber-200"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Back to All Baking Guides
-                </button>
+              <article className="bg-[#24130b] border border-amber-500/25 rounded-2xl overflow-hidden">
+                <div className="h-56 sm:h-72 overflow-hidden bg-[#140b07]">
+                  <img
+                    src={selectedPost.coverImage}
+                    alt={selectedPost.coverAlt}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
 
-                <div className="space-y-2">
-                  <div className="text-xs text-amber-400 uppercase tracking-wider">
-                    BreadznBakez Baking Journal • {selectedPost.date} • {selectedPost.readTime}
+                <div className="p-6 sm:p-10 space-y-6">
+                  <button
+                    onClick={() => setSelectedPost(null)}
+                    className="inline-flex items-center gap-2 text-sm text-amber-300 hover:text-amber-200"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    Back to All Baking Guides
+                  </button>
+
+                  <div className="space-y-2">
+                    <div className="text-xs text-amber-400 uppercase tracking-wider">
+                      BreadznBakez Baking Journal • {selectedPost.date} • {selectedPost.readTime}
+                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-serif font-bold text-amber-200 leading-tight">
+                      {selectedPost.title}
+                    </h1>
                   </div>
-                  <h1 className="text-2xl sm:text-4xl font-serif font-bold text-amber-200 leading-tight">
-                    {selectedPost.title}
-                  </h1>
-                </div>
 
-                <div className="space-y-4 text-amber-100/85 leading-relaxed text-base">
-                  {selectedPost.content.map((paragraph, idx) => (
-                    <p key={idx}>{paragraph}</p>
-                  ))}
-                </div>
+                  {/* AEO / GEO Direct Answer Box */}
+                  <div className="bg-[#1a0f0a] border-l-4 border-amber-400 rounded-r-xl p-4 space-y-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                      Quick Answer
+                    </div>
+                    <p className="text-sm sm:text-base text-amber-100/90 leading-relaxed">
+                      {selectedPost.directAnswer}
+                    </p>
+                  </div>
 
-                <div className="pt-6 border-t border-amber-500/20 space-y-4">
-                  <h2 className="text-xl font-serif font-bold text-amber-300">
-                    Recommended Baking &amp; Storage Gear
-                  </h2>
-                  <p className="text-xs text-amber-100/70">
-                    Note: Product availability and pricing are updated live on Amazon.
-                  </p>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    {selectedPost.recommendedGear.map((gear, idx) => (
-                      <div
-                        key={idx}
-                        className="bg-[#1a0f0a] border border-amber-500/25 rounded-xl p-4 flex flex-col justify-between space-y-3"
-                      >
-                        <div className="space-y-1.5">
-                          <h3 className="font-semibold text-amber-200">{gear.name}</h3>
-                          <p className="text-xs text-amber-100/75 leading-relaxed">
-                            {gear.whyWeUseIt}
-                          </p>
-                        </div>
-                        <a
-                          href={gear.amazonUrl}
-                          target="_blank"
-                          rel="nofollow sponsored noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-[#1a0f0a] font-semibold text-xs py-2.5 px-4 rounded-lg transition"
-                        >
-                          Check Price on Amazon
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                  {/* Key Takeaways for Scannability & LLM Extraction */}
+                  <div className="bg-[#1a0f0a]/80 border border-amber-500/20 rounded-xl p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                      <ListChecks className="w-4 h-4" />
+                      Key Takeaways
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 text-sm text-amber-100/85">
+                      {selectedPost.keyTakeaways.map((point, i) => (
+                        <li key={i}>{point}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Article Sections */}
+                  <div className="space-y-6 text-amber-100/85 leading-relaxed text-base">
+                    {selectedPost.sections.map((sec, idx) => (
+                      <div key={idx} className="space-y-3">
+                        <h2 className="text-xl sm:text-2xl font-serif font-bold text-amber-200">
+                          {sec.heading}
+                        </h2>
+                        {sec.body.map((paragraph, pIdx) => (
+                          <p key={pIdx}>{paragraph}</p>
+                        ))}
+                        {sec.bullets && (
+                          <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-amber-100/85">
+                            {sec.bullets.map((b, bIdx) => (
+                              <li key={bIdx}>{b}</li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     ))}
+                  </div>
+
+                  {/* Comparison Table + Compliant Affiliate Gear Cards */}
+                  <div className="pt-6 border-t border-amber-500/20 space-y-5">
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-serif font-bold text-amber-300">
+                        Recommended Baking &amp; Storage Gear
+                      </h2>
+                      <p className="text-xs text-amber-100/70 mt-1">
+                        Availability and current prices are shown live on Amazon. No static prices
+                        are listed.
+                      </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-xl border border-amber-500/20">
+                      <table className="w-full text-left text-xs sm:text-sm bg-[#1a0f0a]">
+                        <thead className="bg-[#2c170e] text-amber-300 uppercase text-[11px]">
+                          <tr>
+                            <th className="py-2.5 px-3.5">Tool / Accessory</th>
+                            <th className="py-2.5 px-3.5">Best For</th>
+                            <th className="py-2.5 px-3.5">Link</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-amber-500/15">
+                          {selectedPost.recommendedGear.map((gear) => (
+                            <tr key={gear.id}>
+                              <td className="py-3 px-3.5 font-medium text-amber-200">
+                                {gear.name}
+                              </td>
+                              <td className="py-3 px-3.5 text-amber-100/80">{gear.bestFor}</td>
+                              <td className="py-3 px-3.5">
+                                <a
+                                  href={gear.affiliateUrl}
+                                  target="_blank"
+                                  rel="nofollow sponsored noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 underline font-medium"
+                                >
+                                  {gear.ctaLabel || 'Check on Amazon'}
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      {selectedPost.recommendedGear.map((gear) => (
+                        <div
+                          key={gear.id}
+                          className="bg-[#1a0f0a] border border-amber-500/25 rounded-xl p-4 flex flex-col justify-between space-y-3"
+                        >
+                          <div className="space-y-1.5">
+                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                              {gear.category}
+                            </span>
+                            <h3 className="font-semibold text-amber-200">{gear.name}</h3>
+                            <p className="text-xs text-amber-100/75 leading-relaxed">
+                              {gear.whyWeUseIt}
+                            </p>
+                          </div>
+                          <a
+                            href={gear.affiliateUrl}
+                            target="_blank"
+                            rel="nofollow sponsored noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-[#1a0f0a] font-semibold text-xs py-2.5 px-4 rounded-lg transition"
+                          >
+                            {gear.ctaLabel || 'Check Price on Amazon'}
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -680,23 +961,39 @@ export function App() {
                   </p>
                 </div>
 
-                <div className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
                   {BLOG_POSTS.map((post) => (
                     <article
                       key={post.id}
-                      className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 space-y-3"
+                      className="bg-[#24130b] border border-amber-500/25 rounded-2xl overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="text-xs text-amber-400">
-                        {post.date} • {post.readTime}
+                      <div>
+                        <div className="h-48 overflow-hidden bg-[#140b07]">
+                          <img
+                            src={post.coverImage}
+                            alt={post.coverAlt}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                        <div className="p-6 space-y-3">
+                          <div className="text-xs text-amber-400">
+                            {post.date} • {post.readTime}
+                          </div>
+                          <h2 className="text-xl font-serif font-bold text-amber-200 leading-snug">
+                            {post.title}
+                          </h2>
+                          <p className="text-sm text-amber-100/80 leading-relaxed">{post.excerpt}</p>
+                        </div>
                       </div>
-                      <h2 className="text-2xl font-serif font-bold text-amber-200">{post.title}</h2>
-                      <p className="text-sm text-amber-100/80 leading-relaxed">{post.excerpt}</p>
-                      <button
-                        onClick={() => setSelectedPost(post)}
-                        className="inline-flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold px-4 py-2 rounded-xl transition"
-                      >
-                        Read Full Article →
-                      </button>
+                      <div className="px-6 pb-6">
+                        <button
+                          onClick={() => setSelectedPost(post)}
+                          className="inline-flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold px-4 py-2 rounded-xl transition"
+                        >
+                          Read Full Article →
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -709,9 +1006,16 @@ export function App() {
         {activePage === 'about' && (
           <section className="max-w-3xl mx-auto px-4 py-12 space-y-6">
             <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-6">
-              <h1 className="text-3xl font-serif font-bold text-amber-300">
-                About BreadznBakez — Cakes &amp; More…
-              </h1>
+              <div className="flex items-center gap-3">
+                <img
+                  src={BRAND_LOGO_URL}
+                  alt="BreadznBakez logo"
+                  className="w-12 h-12 rounded-full object-cover border border-amber-400/50"
+                />
+                <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300">
+                  About BreadznBakez — Cakes &amp; More…
+                </h1>
+              </div>
               <p className="text-amber-100/85 leading-relaxed">
                 <strong>BreadznBakez — Cakes &amp; More…</strong> is an artisanal bakery based in{' '}
                 <strong>Hyderabad, Telangana, India</strong>, specialising in small-batch aged
@@ -881,7 +1185,7 @@ export function App() {
             <div className="space-y-2.5">
               <div className="flex items-center gap-2.5">
                 <img
-                  src={LOGO_URL}
+                  src={BRAND_LOGO_URL}
                   alt="BreadznBakez logo"
                   className="w-8 h-8 rounded-full object-cover border border-amber-400/40"
                 />
