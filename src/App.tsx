@@ -28,6 +28,7 @@ import {
   Trash2,
   Import,
   Banknote,
+  AlertCircle,
 } from 'lucide-react';
 
 type PageView = 'store' | 'blog' | 'about' | 'disclosure' | 'privacy' | 'terms' | 'admin';
@@ -352,6 +353,7 @@ export function App() {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
   const [upiRefInput, setUpiRefInput] = useState('');
   const [currentOrderId, setCurrentOrderId] = useState<string>(() => generateOrderId());
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -515,6 +517,7 @@ export function App() {
       }
       return [...prev, { product, quantity: 1, customNote: cleanNote || undefined }];
     });
+    setCheckoutError('');
     setIsCartOpen(true);
   };
 
@@ -544,6 +547,27 @@ export function App() {
   };
 
   const handleConfirmOrder = (phoneNumber: string) => {
+    const trimmedName = customerName.trim();
+    const cleanDigits = customerPhone.replace(/\D/g, '');
+    const trimmedAddress = customerAddress.trim();
+
+    if (!trimmedName) {
+      setCheckoutError('Please enter your name so we can log and confirm your order.');
+      return;
+    }
+    if (cleanDigits.length < 10) {
+      setCheckoutError('Please enter a valid 10-digit mobile / WhatsApp number.');
+      return;
+    }
+    if (!trimmedAddress) {
+      setCheckoutError('Please enter your delivery address & pincode.');
+      return;
+    }
+
+    setCheckoutError('');
+    const formattedPhone =
+      cleanDigits.length === 10 ? `+91 ${cleanDigits}` : customerPhone.trim();
+
     const itemsList = cart.map((item) => {
       const noteStr = item.customNote ? ` (${item.customNote})` : '';
       return `${item.product.name}${noteStr} x${item.quantity}`;
@@ -561,9 +585,9 @@ export function App() {
         dateStyle: 'medium',
         timeStyle: 'short',
       }),
-      customerName: customerName || 'Customer',
-      customerPhone: customerPhone || 'Not provided',
-      customerAddress: customerAddress || 'Not provided',
+      customerName: trimmedName,
+      customerPhone: formattedPhone,
+      customerAddress: trimmedAddress,
       deliveryMode,
       paymentMethod,
       itemsSummary: itemsList.join(', '),
@@ -607,10 +631,10 @@ export function App() {
           : 'Outstation Pan-India Courier'
       }`,
       `Delivery Charges: To be paid directly to the delivery partner`,
-      customerName ? `Customer Name: ${customerName}` : '',
-      customerPhone ? `Customer Mobile: ${customerPhone}` : '',
-      customerAddress ? `Delivery Address: ${customerAddress}` : '',
-    ].filter(Boolean);
+      `Customer Name: ${trimmedName}`,
+      `Customer Mobile: ${formattedPhone}`,
+      `Delivery Address: ${trimmedAddress}`,
+    ];
 
     setCurrentOrderId(generateOrderId());
     setUpiRefInput('');
@@ -626,10 +650,12 @@ export function App() {
     if (!whatsappImportText.trim()) return;
     const idMatch = whatsappImportText.match(/BNB-\d{4}/);
     const amountMatch = whatsappImportText.match(/Items Subtotal:\s*₹(\d+)/);
-    const nameMatch = whatsappImportText.match(/Customer Name:\s*(.+)/);
-    const phoneMatch = whatsappImportText.match(/Customer Mobile:\s*(.+)/);
-    const addressMatch = whatsappImportText.match(/Delivery Address:\s*(.+)/);
-    const utrMatch = whatsappImportText.match(/UTR:\s*(.+)/);
+    const nameMatch = whatsappImportText.match(/(?:Customer\s*)?Name:\s*(.+)/i);
+    const phoneMatch = whatsappImportText.match(
+      /(?:Customer\s*)?(?:Mobile|Phone|WhatsApp):\s*(\+?[\d\s-]{10,16})/i
+    );
+    const addressMatch = whatsappImportText.match(/(?:Delivery\s*)?Address:\s*(.+)/i);
+    const utrMatch = whatsappImportText.match(/UTR:\s*(.+)/i);
     const isOutstation = /Outstation/i.test(whatsappImportText);
     const isCod = /Cash on Delivery|\bCOD\b/i.test(whatsappImportText);
 
@@ -2092,25 +2118,44 @@ export function App() {
 
                     <input
                       type="text"
+                      required
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Your Name"
+                      onChange={(e) => {
+                        setCustomerName(e.target.value);
+                        if (checkoutError) setCheckoutError('');
+                      }}
+                      placeholder="Your Name *"
                       className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
                     />
                     <input
                       type="tel"
+                      required
                       value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="Your Mobile / WhatsApp Number"
+                      onChange={(e) => {
+                        setCustomerPhone(e.target.value);
+                        if (checkoutError) setCheckoutError('');
+                      }}
+                      placeholder="Your Mobile / WhatsApp Number *"
                       className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
                     />
                     <textarea
                       rows={2}
+                      required
                       value={customerAddress}
-                      onChange={(e) => setCustomerAddress(e.target.value)}
-                      placeholder="Delivery Address & Pincode"
+                      onChange={(e) => {
+                        setCustomerAddress(e.target.value);
+                        if (checkoutError) setCheckoutError('');
+                      }}
+                      placeholder="Delivery Address & Pincode *"
                       className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
                     />
+
+                    {checkoutError && (
+                      <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-400/40 text-xs text-red-200 flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-red-300 shrink-0" />
+                        <span>{checkoutError}</span>
+                      </div>
+                    )}
                   </div>
                 </>
               )}
