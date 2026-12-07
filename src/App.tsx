@@ -95,7 +95,6 @@ interface BlogPost {
   recommendedGear: RecommendedLinkItem[];
 }
 
-// === STORE & PAYMENT CONFIGURATION ===
 const ADMIN_PASSCODE = '1987';
 const DEFAULT_UPI_ID = '8309439159@ybl';
 const DEFAULT_PAYEE_NAME = 'BreadznBakez';
@@ -350,7 +349,6 @@ export function App() {
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [showQrBox, setShowQrBox] = useState(true);
 
-  // Persistent Store Config & Orders
   const [upiId, setUpiId] = useState<string>(() => {
     if (typeof window === 'undefined') return DEFAULT_UPI_ID;
     return localStorage.getItem('bnb_upi_id') || DEFAULT_UPI_ID;
@@ -378,14 +376,12 @@ export function App() {
     }
   });
 
-  // Admin Auth & UI State
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState('');
   const [passcodeError, setPasscodeError] = useState('');
   const [adminTab, setAdminTab] = useState<'orders' | 'blogs' | 'settings'>('orders');
   const [whatsappImportText, setWhatsappImportText] = useState('');
 
-  // Admin New Blog Post State
   const [newPostTitle, setNewPostTitle] = useState('');
   const [newPostAnswer, setNewPostAnswer] = useState('');
   const [newPostBody, setNewPostBody] = useState('');
@@ -394,16 +390,24 @@ export function App() {
   const [newGearUrl, setNewGearUrl] = useState('');
 
   useEffect(() => {
-    localStorage.setItem('bnb_upi_id', upiId);
+    try {
+      localStorage.setItem('bnb_upi_id', upiId);
+    } catch {}
   }, [upiId]);
   useEffect(() => {
-    localStorage.setItem('bnb_payee_name', payeeName);
+    try {
+      localStorage.setItem('bnb_payee_name', payeeName);
+    } catch {}
   }, [payeeName]);
   useEffect(() => {
-    localStorage.setItem('bnb_orders', JSON.stringify(orders));
+    try {
+      localStorage.setItem('bnb_orders', JSON.stringify(orders));
+    } catch {}
   }, [orders]);
   useEffect(() => {
-    localStorage.setItem('bnb_blog_posts', JSON.stringify(blogPosts));
+    try {
+      localStorage.setItem('bnb_blog_posts', JSON.stringify(blogPosts));
+    } catch {}
   }, [blogPosts]);
 
   const navigateTo = (page: PageView) => {
@@ -433,7 +437,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activePage, selectedPost]);
 
-  // Inject SEO / GEO JSON-LD Structured Data
   useEffect(() => {
     const scriptId = 'breadznbakez-jsonld';
     let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
@@ -492,30 +495,30 @@ export function App() {
   }, [activePage, selectedPost]);
 
   const addToCart = (product: Product, note?: string) => {
+    const cleanNote = note || '';
     setCart((prev) => {
       const existingIndex = prev.findIndex(
-        (item) => item.product.id === product.id && (item.customNote || '') === (note || '')
+        (item) => item.product.id === product.id && (item.customNote || '') === cleanNote
       );
       if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex].quantity += 1;
-        return updated;
+        return prev.map((item, idx) =>
+          idx === existingIndex ? { ...item, quantity: item.quantity + 1 } : item
+        );
       }
-      return [...prev, { product, quantity: 1, customNote: note }];
+      return [...prev, { product, quantity: 1, customNote: cleanNote || undefined }];
     });
     setIsCartOpen(true);
   };
 
   const updateQuantity = (index: number, delta: number) => {
     setCart((prev) => {
-      const updated = [...prev];
-      const nextQty = updated[index].quantity + delta;
+      const target = prev[index];
+      if (!target) return prev;
+      const nextQty = target.quantity + delta;
       if (nextQty <= 0) {
-        updated.splice(index, 1);
-      } else {
-        updated[index].quantity = nextQty;
+        return prev.filter((_, idx) => idx !== index);
       }
-      return updated;
+      return prev.map((item, idx) => (idx === index ? { ...item, quantity: nextQty } : item));
     });
   };
 
@@ -549,7 +552,7 @@ export function App() {
     setTimeout(() => setCopiedUpi(false), 2000);
   };
 
-  const recordOrderAndGetWhatsAppUrl = (phoneNumber: string) => {
+  const handleConfirmOrder = (phoneNumber: string) => {
     const itemsList = cart.map((item) => {
       const noteStr = item.customNote ? ` (${item.customNote})` : '';
       return `${item.product.name}${noteStr} x${item.quantity}`;
@@ -604,7 +607,8 @@ export function App() {
     ].filter(Boolean);
 
     setCurrentOrderId(generateOrderId());
-    return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const quickWhatsAppOrderUrl = `https://wa.me/${WHATSAPP_PRIMARY}?text=${encodeURIComponent(
@@ -723,7 +727,6 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#1a0f0a] text-[#fdf6e9] flex flex-col font-sans">
-      {/* Top Action Bar */}
       <div className="bg-[#7c1d1d] text-[#fdf6e9] text-xs sm:text-sm py-2.5 px-4 border-b border-amber-500/30">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-3">
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -755,7 +758,6 @@ export function App() {
         </div>
       </div>
 
-      {/* Main Navigation Header */}
       <header className="sticky top-0 z-40 bg-[#1a0f0a]/95 backdrop-blur-md border-b border-amber-500/20">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
           <button
@@ -831,11 +833,9 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content Router */}
       <main className="flex-1">
         {activePage === 'store' && (
           <>
-            {/* Hero Section */}
             <section className="relative overflow-hidden border-b border-amber-500/20 bg-gradient-to-b from-[#2b160d] to-[#1a0f0a] py-12 sm:py-16 px-4">
               <div className="max-w-5xl mx-auto text-center space-y-5">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs uppercase tracking-widest">
@@ -852,7 +852,6 @@ export function App() {
                   courier shipping. Pay via PhonePe, GPay, or Scan UPI and confirm on WhatsApp.
                 </p>
 
-                {/* Delivery Mode & Direct Payment Banner */}
                 <div className="max-w-3xl mx-auto pt-4">
                   <div className="bg-[#24130b] border border-amber-500/30 rounded-2xl p-4 sm:p-5 text-left space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -917,7 +916,6 @@ export function App() {
               </div>
             </section>
 
-            {/* Menu Grid */}
             <section className="max-w-6xl mx-auto px-4 py-12">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
                 <div>
@@ -991,6 +989,7 @@ export function App() {
                             className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3 py-2 text-xs text-amber-100 placeholder:text-amber-100/40 focus:outline-none focus:border-amber-400"
                           />
                           <button
+                            type="button"
                             onClick={() => {
                               addToCart(product, customSpongeNote || 'Custom Size / Flavour');
                               setCustomSpongeNote('');
@@ -1003,6 +1002,7 @@ export function App() {
                         </div>
                       ) : (
                         <button
+                          type="button"
                           onClick={() => addToCart(product)}
                           className="w-full bg-amber-500 hover:bg-amber-400 text-[#1a0f0a] font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2"
                         >
@@ -1016,7 +1016,6 @@ export function App() {
               </div>
             </section>
 
-            {/* Baking Blog Preview Strip */}
             <section className="max-w-6xl mx-auto px-4 pb-14">
               <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -1029,6 +1028,7 @@ export function App() {
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => navigateTo('blog')}
                     className="text-sm font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4"
                   >
@@ -1063,6 +1063,7 @@ export function App() {
                       </div>
                       <div className="px-5 pb-5">
                         <button
+                          type="button"
                           onClick={() => {
                             setSelectedPost(post);
                             setActivePage('blog');
@@ -1080,7 +1081,6 @@ export function App() {
           </>
         )}
 
-        {/* Admin Dashboard (/admin) */}
         {activePage === 'admin' && (
           <section className="max-w-5xl mx-auto px-4 py-12 space-y-6">
             {!isAdminUnlocked ? (
@@ -1106,7 +1106,7 @@ export function App() {
                       setIsAdminUnlocked(true);
                       setPasscodeError('');
                     } else {
-                      setPasscodeError('Incorrect passcode. Default passcode is breadz2026');
+                      setPasscodeError('Incorrect passcode.');
                     }
                   }}
                   className="space-y-4"
@@ -1145,6 +1145,7 @@ export function App() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
+                      type="button"
                       onClick={() => setAdminTab('orders')}
                       className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                         adminTab === 'orders'
@@ -1156,6 +1157,7 @@ export function App() {
                       Orders ({orders.length})
                     </button>
                     <button
+                      type="button"
                       onClick={() => setAdminTab('blogs')}
                       className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                         adminTab === 'blogs'
@@ -1167,6 +1169,7 @@ export function App() {
                       Publish Guide
                     </button>
                     <button
+                      type="button"
                       onClick={() => setAdminTab('settings')}
                       className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                         adminTab === 'settings'
@@ -1182,25 +1185,24 @@ export function App() {
 
                 {adminTab === 'orders' && (
                   <div className="space-y-6">
-                    {/* Paste from WhatsApp Importer */}
                     <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-5 space-y-3">
                       <div className="flex items-center gap-2 text-sm font-semibold text-amber-200">
                         <Import className="w-4 h-4 text-amber-400" />
                         Import Order from WhatsApp Message
                       </div>
                       <p className="text-xs text-amber-100/70">
-                        Since orders are saved in browser storage on the customer&apos;s device,
-                        paste any incoming WhatsApp order message here to log and track it on your
+                        Paste any incoming WhatsApp order message here to log and track it on your
                         device.
                       </p>
                       <textarea
                         rows={3}
                         value={whatsappImportText}
                         onChange={(e) => setWhatsappImportText(e.target.value)}
-                        placeholder="Paste customer WhatsApp order text here (e.g. Hello BreadznBakez! Please confirm my order (BNB-1234)...)"
+                        placeholder="Paste customer WhatsApp order text here..."
                         className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl p-3 text-xs text-amber-100 placeholder:text-amber-100/40"
                       />
                       <button
+                        type="button"
                         onClick={handleImportWhatsAppMessage}
                         className="bg-amber-500 hover:bg-amber-400 text-[#1a0f0a] font-semibold text-xs px-4 py-2 rounded-xl transition"
                       >
@@ -1208,7 +1210,6 @@ export function App() {
                       </button>
                     </div>
 
-                    {/* Order History List */}
                     {orders.length === 0 ? (
                       <div className="bg-[#24130b] border border-amber-500/20 rounded-2xl p-10 text-center text-sm text-amber-100/70">
                         No orders logged in this browser yet. Place a test order or paste a
@@ -1245,6 +1246,7 @@ export function App() {
                                   <option value="Delivered">Delivered</option>
                                 </select>
                                 <button
+                                  type="button"
                                   onClick={() => deleteOrder(order.orderId)}
                                   title="Delete order"
                                   className="p-1.5 rounded-lg text-red-300 hover:bg-red-500/20"
@@ -1392,7 +1394,6 @@ export function App() {
           </section>
         )}
 
-        {/* Baking Blog View */}
         {activePage === 'blog' && (
           <section className="max-w-4xl mx-auto px-4 py-12 space-y-8">
             <div className="bg-amber-500/10 border border-amber-400/30 rounded-xl p-4 text-xs sm:text-sm text-amber-100/90">
@@ -1401,6 +1402,7 @@ export function App() {
               we recommend; if you purchase through these links, we may earn a small commission at
               no extra cost to you.{' '}
               <button
+                type="button"
                 onClick={() => navigateTo('disclosure')}
                 className="underline text-amber-300 hover:text-amber-200 ml-1"
               >
@@ -1420,6 +1422,7 @@ export function App() {
 
                 <div className="p-6 sm:p-10 space-y-6">
                   <button
+                    type="button"
                     onClick={() => setSelectedPost(null)}
                     className="inline-flex items-center gap-2 text-sm text-amber-300 hover:text-amber-200"
                   >
@@ -1592,6 +1595,7 @@ export function App() {
                       </div>
                       <div className="px-6 pb-6">
                         <button
+                          type="button"
                           onClick={() => setSelectedPost(post)}
                           className="inline-flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold px-4 py-2 rounded-xl transition"
                         >
@@ -1606,7 +1610,6 @@ export function App() {
           </section>
         )}
 
-        {/* About & Contact Page */}
         {activePage === 'about' && (
           <section className="max-w-3xl mx-auto px-4 py-12 space-y-6">
             <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-6">
@@ -1694,7 +1697,6 @@ export function App() {
           </section>
         )}
 
-        {/* Affiliate Disclosure Page */}
         {activePage === 'disclosure' && (
           <section className="max-w-3xl mx-auto px-4 py-12">
             <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-5 text-amber-100/85 leading-relaxed">
@@ -1720,7 +1722,6 @@ export function App() {
           </section>
         )}
 
-        {/* Privacy Policy Page */}
         {activePage === 'privacy' && (
           <section className="max-w-3xl mx-auto px-4 py-12">
             <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-5 text-amber-100/85 leading-relaxed text-sm sm:text-base">
@@ -1752,7 +1753,6 @@ export function App() {
           </section>
         )}
 
-        {/* Terms & Shipping Policy Page */}
         {activePage === 'terms' && (
           <section className="max-w-3xl mx-auto px-4 py-12">
             <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-5 text-amber-100/85 leading-relaxed text-sm sm:text-base">
@@ -1800,7 +1800,6 @@ export function App() {
         )}
       </main>
 
-      {/* Compliant Footer */}
       <footer className="bg-[#120905] border-t border-amber-500/20 text-amber-100/75 text-xs sm:text-sm">
         {isBlogPage && (
           <div className="bg-amber-500/10 border-b border-amber-400/25 px-4 py-3.5">
@@ -1811,6 +1810,7 @@ export function App() {
                 commission at no additional cost to you.
               </p>
               <button
+                type="button"
                 onClick={() => navigateTo('disclosure')}
                 className="underline text-amber-300 hover:text-amber-200 font-medium shrink-0 self-start sm:self-auto"
               >
@@ -1864,24 +1864,28 @@ export function App() {
               </div>
               <div className="flex flex-col space-y-1.5 text-xs">
                 <button
+                  type="button"
                   onClick={() => navigateTo('store')}
                   className="text-left hover:text-amber-300"
                 >
                   Christmas 2026 Menu
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateTo('blog')}
                   className="text-left hover:text-amber-300"
                 >
                   Baking Blog &amp; Guides
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateTo('about')}
                   className="text-left hover:text-amber-300"
                 >
                   About Us &amp; Contact
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateTo('admin')}
                   className="text-left hover:text-amber-300"
                 >
@@ -1896,6 +1900,7 @@ export function App() {
               </div>
               <div className="flex flex-col space-y-1.5 text-xs">
                 <button
+                  type="button"
                   onClick={() => navigateTo('disclosure')}
                   className="text-left hover:text-amber-300 flex items-center gap-1.5"
                 >
@@ -1903,12 +1908,14 @@ export function App() {
                   Affiliate Disclosure
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateTo('privacy')}
                   className="text-left hover:text-amber-300"
                 >
                   Privacy Policy
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateTo('terms')}
                   className="text-left hover:text-amber-300"
                 >
@@ -1925,7 +1932,6 @@ export function App() {
         </div>
       </footer>
 
-      {/* Slide-over Order Drawer */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end">
           <div className="w-full max-w-md bg-[#1f110a] border-l border-amber-500/30 h-full flex flex-col justify-between p-6 overflow-y-auto">
@@ -1936,6 +1942,7 @@ export function App() {
                   <p className="text-[11px] text-amber-100/60">Ref: {currentOrderId}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsCartOpen(false)}
                   className="p-1.5 rounded-lg text-amber-200 hover:bg-amber-500/20"
                 >
@@ -1948,6 +1955,7 @@ export function App() {
                   <ShoppingBag className="w-10 h-10 mx-auto text-amber-400/50" />
                   <p>Your order basket is empty.</p>
                   <button
+                    type="button"
                     onClick={() => setIsCartOpen(false)}
                     className="text-sm text-amber-300 underline"
                   >
@@ -1978,6 +1986,7 @@ export function App() {
 
                         <div className="flex items-center gap-2">
                           <button
+                            type="button"
                             onClick={() => updateQuantity(idx, -1)}
                             className="p-1 rounded-lg bg-[#1a0f0a] border border-amber-500/30 text-amber-200"
                           >
@@ -1987,6 +1996,7 @@ export function App() {
                             {item.quantity}
                           </span>
                           <button
+                            type="button"
                             onClick={() => updateQuantity(idx, 1)}
                             className="p-1 rounded-lg bg-[#1a0f0a] border border-amber-500/30 text-amber-200"
                           >
@@ -1997,13 +2007,13 @@ export function App() {
                     ))}
                   </div>
 
-                  {/* Delivery Mode & Customer Details */}
                   <div className="space-y-3 pt-2">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
                       Delivery Method
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
+                        type="button"
                         onClick={() => setDeliveryMode('hyderabad')}
                         className={`py-2 px-3 rounded-xl text-xs border ${
                           deliveryMode === 'hyderabad'
@@ -2014,6 +2024,7 @@ export function App() {
                         Hyderabad Local
                       </button>
                       <button
+                        type="button"
                         onClick={() => setDeliveryMode('outstation')}
                         className={`py-2 px-3 rounded-xl text-xs border ${
                           deliveryMode === 'outstation'
@@ -2061,7 +2072,6 @@ export function App() {
                   </span>
                 </div>
 
-                {/* UPI / PhonePe QR & Copy Block */}
                 <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-400/30 text-xs text-amber-100/95 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-purple-200 flex items-center gap-1.5">
@@ -2069,6 +2079,7 @@ export function App() {
                       Pay via PhonePe / GPay / UPI
                     </span>
                     <button
+                      type="button"
                       onClick={() => setShowQrBox((v) => !v)}
                       className="text-[11px] underline text-purple-200"
                     >
@@ -2089,6 +2100,7 @@ export function App() {
                   <div className="flex items-center justify-between bg-[#1a0f0a] px-3 py-2 rounded-lg border border-purple-400/25">
                     <span className="font-mono text-xs text-amber-200">{upiId}</span>
                     <button
+                      type="button"
                       onClick={handleCopyUpi}
                       className="inline-flex items-center gap-1 text-[11px] text-purple-200 hover:text-white"
                     >
@@ -2121,23 +2133,21 @@ export function App() {
                   </span>
                 </div>
 
-                <a
-                  href={recordOrderAndGetWhatsAppUrl(WHATSAPP_PRIMARY)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => handleConfirmOrder(WHATSAPP_PRIMARY)}
                   className="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Confirm Order on WhatsApp ({PHONE_PRIMARY_DISPLAY})
-                </a>
-                <a
-                  href={recordOrderAndGetWhatsAppUrl(WHATSAPP_SECONDARY)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleConfirmOrder(WHATSAPP_SECONDARY)}
                   className="w-full bg-[#2a170e] hover:bg-[#361e12] border border-amber-500/30 text-amber-200 font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition"
                 >
                   Alternate WhatsApp ({PHONE_SECONDARY_DISPLAY})
-                </a>
+                </button>
               </div>
             )}
           </div>
