@@ -5,7 +5,6 @@ import {
   Mail,
   Truck,
   Package,
-  Clock,
   ShieldCheck,
   BookOpen,
   ExternalLink,
@@ -411,9 +410,13 @@ export function App() {
   );
   const hasCustomItem = cart.some((item) => item.product.isCustom);
 
+  const quickWhatsAppOrderUrl = `https://wa.me/${WHATSAPP_PRIMARY}?text=${encodeURIComponent(
+    'Hello BreadznBakez! I would like to place an order.'
+  )}`;
+
   const buildWhatsAppOrderUrl = (phoneNumber: string) => {
     const lines = [
-      `Hello BreadznBakez! I would like to confirm my Christmas 2026 order:`,
+      `Hello BreadznBakez! I would like to confirm my order:`,
       ``,
       ...cart.map((item, idx) => {
         const priceStr = item.product.price
@@ -427,8 +430,8 @@ export function App() {
       `Payment Method: PhonePe (payment screenshot attached / to be shared)`,
       `Delivery Option: ${
         deliveryMode === 'hyderabad'
-          ? 'Hyderabad Local Delivery (Dispatch: Dec 20, 2026 via Rapido / Uber Parcel)'
-          : 'Outstation Pan-India Courier (Cutoff: Dec 15, 2026)'
+          ? 'Hyderabad Local Delivery (Rapido / Uber Parcel)'
+          : 'Outstation Pan-India Courier'
       }`,
       `Delivery Charges: To be paid directly to the delivery partner`,
       customerName ? `Customer Name: ${customerName}` : '',
@@ -439,25 +442,39 @@ export function App() {
     return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
+  const isBlogPage = activePage === 'blog';
+
   return (
     <div className="min-h-screen bg-[#1a0f0a] text-[#fdf6e9] flex flex-col font-sans">
-      {/* Top Dispatch & Contact Bar */}
-      <div className="bg-[#7c1d1d] text-[#fdf6e9] text-xs sm:text-sm py-2 px-4 border-b border-amber-500/30">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
-          <div>
-            <span className="font-semibold">Christmas 2026 Pre-Orders:</span> Outstation Cutoff{' '}
-            <span className="underline">Dec 15</span> • Hyderabad Dispatch{' '}
-            <span className="underline">Dec 20</span> • Pay via PhonePe &amp; confirm on WhatsApp
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
-            <a href={`tel:${WHATSAPP_PRIMARY}`} className="hover:underline font-medium">
-              📞 {PHONE_PRIMARY_DISPLAY}
+      {/* Top Action Bar: Call to Order Phone, Email, and WhatsApp to Order */}
+      <div className="bg-[#7c1d1d] text-[#fdf6e9] text-xs sm:text-sm py-2.5 px-4 border-b border-amber-500/30">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={`tel:+${WHATSAPP_PRIMARY}`}
+              className="inline-flex items-center gap-1.5 font-semibold hover:text-amber-200 underline underline-offset-2"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              Call to Order: {PHONE_PRIMARY_DISPLAY}
             </a>
-            <span>•</span>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline font-medium">
-              ✉️ {CONTACT_EMAIL}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex items-center gap-1.5 font-medium hover:text-amber-200 underline underline-offset-2"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              {CONTACT_EMAIL}
             </a>
           </div>
+
+          <a
+            href={quickWhatsAppOrderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white font-semibold text-xs px-3.5 py-1.5 rounded-full transition"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            WhatsApp to Order
+          </a>
         </div>
       </div>
 
@@ -544,11 +561,11 @@ export function App() {
               <div className="max-w-5xl mx-auto text-center space-y-5">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs uppercase tracking-widest">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Small-Batch Artisanal Christmas Bakes • Hyderabad
+                  Small-Batch Artisanal Bakes • Hyderabad
                 </div>
                 <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#fdf6e9] leading-tight">
                   Festive Cakes &amp; Holiday Treats <br className="hidden sm:inline" />
-                  <span className="text-amber-300">Baked Fresh for Christmas 2026</span>
+                  <span className="text-amber-300">Baked Fresh to Order</span>
                 </h1>
                 <p className="max-w-2xl mx-auto text-amber-100/80 text-base sm:text-lg">
                   Handcrafted Rich Rum Cakes, classic Christmas Fruit Cakes, velvety Rum Balls, and
@@ -591,19 +608,17 @@ export function App() {
 
                     <div className="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm text-amber-100/85 bg-[#1a0f0a]/70 p-3.5 rounded-xl border border-amber-500/15">
                       <div className="flex items-start gap-2.5">
-                        <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <Truck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                         <div>
                           {deliveryMode === 'hyderabad' ? (
                             <>
-                              <strong className="text-amber-200">Hyderabad Dispatch:</strong>{' '}
-                              Scheduled for <strong>December 20, 2026</strong> via Rapido / Uber
-                              Parcel.
+                              <strong className="text-amber-200">Hyderabad Delivery:</strong>{' '}
+                              Local parcel dispatch across Hyderabad via Rapido / Uber Parcel.
                             </>
                           ) : (
                             <>
-                              <strong className="text-amber-200">Pan-India Shipping:</strong> Order
-                              before <strong>December 15, 2026</strong> for timely Christmas
-                              courier dispatch.
+                              <strong className="text-amber-200">Outstation Shipping:</strong>{' '}
+                              Pan-India courier dispatch for packed cakes and festive treats.
                             </>
                           )}
                         </div>
@@ -1036,19 +1051,37 @@ export function App() {
                   <li className="flex items-center gap-2">
                     <Phone className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Primary Phone / WhatsApp / PhonePe: <strong>{PHONE_PRIMARY_DISPLAY}</strong>
+                      Primary Phone / WhatsApp / PhonePe:{' '}
+                      <a
+                        href={`tel:+${WHATSAPP_PRIMARY}`}
+                        className="font-semibold underline text-amber-200"
+                      >
+                        {PHONE_PRIMARY_DISPLAY}
+                      </a>
                     </span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Phone className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Alternate Phone / WhatsApp: <strong>{PHONE_SECONDARY_DISPLAY}</strong>
+                      Alternate Phone / WhatsApp:{' '}
+                      <a
+                        href={`tel:+${WHATSAPP_SECONDARY}`}
+                        className="font-semibold underline text-amber-200"
+                      >
+                        {PHONE_SECONDARY_DISPLAY}
+                      </a>
                     </span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Mail className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Email: <strong>{CONTACT_EMAIL}</strong>
+                      Email:{' '}
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}`}
+                        className="font-semibold underline text-amber-200"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
                     </span>
                   </li>
                   <li className="flex items-center gap-2">
@@ -1062,8 +1095,8 @@ export function App() {
                   <li className="flex items-center gap-2">
                     <Truck className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Location: Hyderabad, Telangana (Local parcel dispatch on Dec 20 &amp;
-                      pan-India shipping before Dec 15)
+                      Location: Hyderabad, Telangana (Local parcel dispatch &amp; pan-India
+                      shipping)
                     </span>
                   </li>
                 </ul>
@@ -1152,16 +1185,16 @@ export function App() {
                 distance/weight rates at dispatch.
               </p>
               <h2 className="text-xl font-serif font-bold text-amber-200">
-                2. Christmas 2026 Dispatch Schedule
+                2. Hyderabad Local &amp; Pan-India Dispatch
               </h2>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
-                  <strong>Outstation Pan-India Orders:</strong> Must be confirmed on or before{' '}
-                  <strong>December 15, 2026</strong>.
+                  <strong>Hyderabad Local Delivery:</strong> Dispatched via parcel partners across
+                  Hyderabad.
                 </li>
                 <li>
-                  <strong>Hyderabad Local Delivery:</strong> Scheduled dispatch on{' '}
-                  <strong>December 20, 2026</strong>.
+                  <strong>Outstation Pan-India Orders:</strong> Shipped via courier partners across
+                  India.
                 </li>
               </ul>
               <h2 className="text-xl font-serif font-bold text-amber-200">
@@ -1178,8 +1211,26 @@ export function App() {
         )}
       </main>
 
-      {/* Compliant Footer with Contact Info & Policy Links */}
+      {/* Compliant Footer with Blog Bottom Disclosure Bar & Policy Links */}
       <footer className="bg-[#120905] border-t border-amber-500/20 text-amber-100/75 text-xs sm:text-sm">
+        {isBlogPage && (
+          <div className="bg-amber-500/10 border-b border-amber-400/25 px-4 py-3.5">
+            <div className="max-w-6xl mx-auto text-xs sm:text-sm text-amber-100/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p>
+                <strong>Affiliate Disclosure:</strong> As an Amazon Associate I earn from qualifying
+                purchases. Links to baking tools and storage gear on this blog may earn us a small
+                commission at no additional cost to you.
+              </p>
+              <button
+                onClick={() => setActivePage('disclosure')}
+                className="underline text-amber-300 hover:text-amber-200 font-medium shrink-0 self-start sm:self-auto"
+              >
+                Full Affiliate Disclosure
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
           <div className="grid sm:grid-cols-3 gap-8">
             <div className="space-y-2.5">
@@ -1197,9 +1248,24 @@ export function App() {
                 delivery partner.
               </p>
               <div className="text-xs space-y-1 text-amber-200/90 pt-1">
-                <div>Phone / WhatsApp: {PHONE_PRIMARY_DISPLAY}</div>
-                <div>Alternate Phone / WhatsApp: {PHONE_SECONDARY_DISPLAY}</div>
-                <div>Email: {CONTACT_EMAIL}</div>
+                <div>
+                  Phone / WhatsApp:{' '}
+                  <a href={`tel:+${WHATSAPP_PRIMARY}`} className="underline">
+                    {PHONE_PRIMARY_DISPLAY}
+                  </a>
+                </div>
+                <div>
+                  Alternate Phone / WhatsApp:{' '}
+                  <a href={`tel:+${WHATSAPP_SECONDARY}`} className="underline">
+                    {PHONE_SECONDARY_DISPLAY}
+                  </a>
+                </div>
+                <div>
+                  Email:{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -1350,7 +1416,7 @@ export function App() {
                             : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
                         }`}
                       >
-                        Hyderabad (Dec 20)
+                        Hyderabad Local
                       </button>
                       <button
                         onClick={() => setDeliveryMode('outstation')}
@@ -1360,7 +1426,7 @@ export function App() {
                             : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
                         }`}
                       >
-                        Outstation (By Dec 15)
+                        Outstation Courier
                       </button>
                     </div>
 
