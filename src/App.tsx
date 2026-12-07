@@ -27,11 +27,13 @@ import {
   Settings,
   Trash2,
   Import,
+  Banknote,
 } from 'lucide-react';
 
 type PageView = 'store' | 'blog' | 'about' | 'disclosure' | 'privacy' | 'terms' | 'admin';
 type DeliveryMode = 'hyderabad' | 'outstation';
-type OrderStatus = 'Pending UPI' | 'Paid & Confirmed' | 'Dispatched' | 'Delivered';
+type PaymentMethod = 'upi' | 'cod';
+type OrderStatus = 'Pending UPI' | 'COD Pending' | 'Paid & Confirmed' | 'Dispatched' | 'Delivered';
 
 interface Product {
   id: string;
@@ -59,6 +61,7 @@ interface CustomerOrder {
   customerPhone: string;
   customerAddress: string;
   deliveryMode: DeliveryMode;
+  paymentMethod: PaymentMethod;
   itemsSummary: string;
   subtotal: number;
   hasCustomQuote: boolean;
@@ -338,6 +341,7 @@ export function App() {
   );
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('hyderabad');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [customSpongeNote, setCustomSpongeNote] = useState('');
@@ -557,6 +561,13 @@ export function App() {
       const noteStr = item.customNote ? ` (${item.customNote})` : '';
       return `${item.product.name}${noteStr} x${item.quantity}`;
     });
+    const initialStatus: OrderStatus =
+      paymentMethod === 'cod'
+        ? 'COD Pending'
+        : upiRefInput.trim()
+          ? 'Paid & Confirmed'
+          : 'Pending UPI';
+
     const newOrder: CustomerOrder = {
       orderId: currentOrderId,
       createdAt: new Date().toLocaleString('en-IN', {
@@ -567,17 +578,23 @@ export function App() {
       customerPhone: customerPhone || 'Not provided',
       customerAddress: customerAddress || 'Not provided',
       deliveryMode,
+      paymentMethod,
       itemsSummary: itemsList.join(', '),
       subtotal,
       hasCustomQuote: hasCustomItem,
-      upiRef: upiRefInput.trim() || undefined,
-      status: upiRefInput.trim() ? 'Paid & Confirmed' : 'Pending UPI',
+      upiRef: paymentMethod === 'upi' && upiRefInput.trim() ? upiRefInput.trim() : undefined,
+      status: initialStatus,
     };
     setOrders((prev) => {
       const exists = prev.some((o) => o.orderId === currentOrderId);
       if (exists) return prev;
       return [newOrder, ...prev];
     });
+
+    const paymentLine =
+      paymentMethod === 'cod'
+        ? `Payment Method: Cash on Delivery (COD)`
+        : `Payment Method: Online UPI / PhonePe / GPay (${upiId})`;
 
     const lines = [
       `Hello BreadznBakez! Please confirm my order (${currentOrderId}):`,
@@ -591,10 +608,12 @@ export function App() {
       }),
       ``,
       `Items Subtotal: ₹${subtotal}${hasCustomItem ? ' + Custom Sponge quote' : ''}`,
-      `Payment Method: PhonePe / GPay / UPI (${upiId})`,
-      upiRefInput.trim()
-        ? `UPI Transaction Ref / UTR: ${upiRefInput.trim()}`
-        : `Payment Status: Paying via UPI / Screenshot attached`,
+      paymentLine,
+      paymentMethod === 'upi'
+        ? upiRefInput.trim()
+          ? `UPI Transaction Ref / UTR: ${upiRefInput.trim()}`
+          : `Payment Status: Paying via UPI / Screenshot attached`
+        : `Payment Status: Cash on Delivery (COD)`,
       `Delivery Option: ${
         deliveryMode === 'hyderabad'
           ? 'Hyderabad Local Delivery (Rapido / Uber Parcel)'
@@ -607,6 +626,7 @@ export function App() {
     ].filter(Boolean);
 
     setCurrentOrderId(generateOrderId());
+    setUpiRefInput('');
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -624,6 +644,7 @@ export function App() {
     const addressMatch = whatsappImportText.match(/Delivery Address:\s*(.+)/);
     const utrMatch = whatsappImportText.match(/UTR:\s*(.+)/);
     const isOutstation = /Outstation/i.test(whatsappImportText);
+    const isCod = /Cash on Delivery|\bCOD\b/i.test(whatsappImportText);
 
     const imported: CustomerOrder = {
       orderId: idMatch ? idMatch[0] : generateOrderId(),
@@ -635,11 +656,12 @@ export function App() {
       customerPhone: phoneMatch ? phoneMatch[1].trim() : 'Via WhatsApp',
       customerAddress: addressMatch ? addressMatch[1].trim() : 'Shared in WhatsApp',
       deliveryMode: isOutstation ? 'outstation' : 'hyderabad',
+      paymentMethod: isCod ? 'cod' : 'upi',
       itemsSummary: whatsappImportText.split('\n').slice(1, 5).join(' | '),
       subtotal: amountMatch ? Number(amountMatch[1]) : 0,
       hasCustomQuote: /Custom/i.test(whatsappImportText),
-      upiRef: utrMatch ? utrMatch[1].trim() : undefined,
-      status: utrMatch ? 'Paid & Confirmed' : 'Pending UPI',
+      upiRef: !isCod && utrMatch ? utrMatch[1].trim() : undefined,
+      status: isCod ? 'COD Pending' : utrMatch ? 'Paid & Confirmed' : 'Pending UPI',
     };
     setOrders((prev) => [imported, ...prev]);
     setWhatsappImportText('');
@@ -666,6 +688,7 @@ export function App() {
     const msg = [
       `Hello ${order.customerName}! Update on your BreadznBakez order *${order.orderId}*:`,
       `Status: *${order.status}*`,
+      `Payment: *${order.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Online UPI'}*`,
       `Items: ${order.itemsSummary}`,
       `Items Subtotal: ₹${order.subtotal}`,
       `Reminder: Delivery charges are payable directly to the delivery partner upon dispatch/arrival.`,
@@ -761,6 +784,7 @@ export function App() {
       <header className="sticky top-0 z-40 bg-[#1a0f0a]/95 backdrop-blur-md border-b border-amber-500/20">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
           <button
+            type="button"
             onClick={() => navigateTo('store')}
             className="text-left group flex items-center gap-3"
           >
@@ -781,6 +805,7 @@ export function App() {
 
           <nav className="flex items-center gap-2 sm:gap-4 text-sm">
             <button
+              type="button"
               onClick={() => navigateTo('store')}
               className={`px-3 py-1.5 rounded-full transition ${
                 activePage === 'store'
@@ -791,6 +816,7 @@ export function App() {
               Christmas Menu
             </button>
             <button
+              type="button"
               onClick={() => navigateTo('blog')}
               className={`px-3 py-1.5 rounded-full transition flex items-center gap-1.5 ${
                 activePage === 'blog'
@@ -802,6 +828,7 @@ export function App() {
               Baking Blog
             </button>
             <button
+              type="button"
               onClick={() => navigateTo('about')}
               className={`hidden sm:inline-block px-3 py-1.5 rounded-full transition ${
                 activePage === 'about'
@@ -812,6 +839,7 @@ export function App() {
               About &amp; Contact
             </button>
             <button
+              type="button"
               onClick={() => navigateTo('admin')}
               className={`px-3 py-1.5 rounded-full transition flex items-center gap-1.5 ${
                 activePage === 'admin'
@@ -823,6 +851,7 @@ export function App() {
               Admin
             </button>
             <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
               className="relative bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 px-3.5 py-2 rounded-full flex items-center gap-2 transition"
             >
@@ -849,7 +878,8 @@ export function App() {
                 <p className="max-w-2xl mx-auto text-amber-100/80 text-base sm:text-lg">
                   Handcrafted Rich Rum Cakes, classic Christmas Fruit Cakes, velvety Rum Balls, and
                   custom celebration sponges—available for Hyderabad local delivery and pan-India
-                  courier shipping. Pay via PhonePe, GPay, or Scan UPI and confirm on WhatsApp.
+                  courier shipping. Pay online via UPI or choose Cash on Delivery (COD) and confirm
+                  on WhatsApp.
                 </p>
 
                 <div className="max-w-3xl mx-auto pt-4">
@@ -860,6 +890,7 @@ export function App() {
                       </span>
                       <div className="grid grid-cols-2 gap-2">
                         <button
+                          type="button"
                           onClick={() => setDeliveryMode('hyderabad')}
                           className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center justify-center gap-1.5 ${
                             deliveryMode === 'hyderabad'
@@ -871,6 +902,7 @@ export function App() {
                           Hyderabad Local
                         </button>
                         <button
+                          type="button"
                           onClick={() => setDeliveryMode('outstation')}
                           className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center justify-center gap-1.5 ${
                             deliveryMode === 'outstation'
@@ -905,8 +937,9 @@ export function App() {
                         <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                         <div>
                           <strong className="text-amber-200">Delivery Charges:</strong> Paid
-                          directly to the delivery partner upon dispatch or arrival. Order items via{' '}
-                          <strong className="text-amber-200">PhonePe / UPI</strong> &amp; confirm on{' '}
+                          directly to the delivery partner upon dispatch or arrival. Choose{' '}
+                          <strong className="text-amber-200">Online UPI</strong> or{' '}
+                          <strong className="text-amber-200">COD</strong> &amp; confirm on{' '}
                           <strong className="text-amber-200">WhatsApp</strong>.
                         </div>
                       </div>
@@ -1212,8 +1245,8 @@ export function App() {
 
                     {orders.length === 0 ? (
                       <div className="bg-[#24130b] border border-amber-500/20 rounded-2xl p-10 text-center text-sm text-amber-100/70">
-                        No orders logged in this browser yet. Place a test order or paste a
-                        WhatsApp order message above to track it here.
+                        No orders logged in this browser yet. Confirm an order from the cart or
+                        paste a WhatsApp order message above to track it here.
                       </div>
                     ) : (
                       <div className="space-y-4">
@@ -1241,6 +1274,7 @@ export function App() {
                                   className="bg-[#1a0f0a] border border-amber-500/35 rounded-lg px-2.5 py-1 text-xs text-amber-200"
                                 >
                                   <option value="Pending UPI">Pending UPI</option>
+                                  <option value="COD Pending">COD Pending</option>
                                   <option value="Paid & Confirmed">Paid &amp; Confirmed</option>
                                   <option value="Dispatched">Dispatched</option>
                                   <option value="Delivered">Delivered</option>
@@ -1263,6 +1297,13 @@ export function App() {
                                   {order.customerName} ({order.customerPhone})
                                 </div>
                                 <div>
+                                  <strong className="text-amber-200">Payment:</strong>{' '}
+                                  {order.paymentMethod === 'cod'
+                                    ? 'Cash on Delivery (COD)'
+                                    : 'Online UPI'}
+                                  {order.upiRef ? ` (UTR: ${order.upiRef})` : ''}
+                                </div>
+                                <div>
                                   <strong className="text-amber-200">Delivery:</strong>{' '}
                                   {order.deliveryMode === 'hyderabad'
                                     ? 'Hyderabad Local'
@@ -1278,7 +1319,6 @@ export function App() {
                                 <div>
                                   <strong className="text-amber-200">Subtotal:</strong> ₹
                                   {order.subtotal}
-                                  {order.upiRef ? ` (UTR: ${order.upiRef})` : ''}
                                 </div>
                               </div>
                             </div>
@@ -1637,13 +1677,13 @@ export function App() {
 
               <div className="bg-[#1a0f0a] border border-amber-500/20 rounded-xl p-5 space-y-3">
                 <h2 className="text-lg font-serif font-bold text-amber-200">
-                  Direct Contact, PhonePe &amp; WhatsApp Ordering
+                  Direct Contact, UPI / COD &amp; WhatsApp Ordering
                 </h2>
                 <ul className="space-y-2.5 text-sm text-amber-100/85">
                   <li className="flex items-center gap-2">
                     <Phone className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Primary Phone / WhatsApp / PhonePe:{' '}
+                      Primary Phone / WhatsApp / UPI:{' '}
                       <a
                         href={`tel:+${WHATSAPP_PRIMARY}`}
                         className="font-semibold underline text-amber-200"
@@ -1679,9 +1719,10 @@ export function App() {
                   <li className="flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Payment &amp; Order Confirmation: Pay via <strong>PhonePe / UPI</strong> and
-                      confirm your order on <strong>WhatsApp</strong>. Delivery charges are paid
-                      directly to the delivery partner.
+                      Payment &amp; Order Confirmation: Choose <strong>Pay Online via UPI</strong>{' '}
+                      or <strong>Cash on Delivery (COD)</strong> and confirm on{' '}
+                      <strong>WhatsApp</strong>. Delivery charges are paid directly to the delivery
+                      partner.
                     </span>
                   </li>
                   <li className="flex items-center gap-2">
@@ -1763,9 +1804,10 @@ export function App() {
                 1. Payments &amp; Direct Delivery Charges
               </h2>
               <p>
-                Orders can be paid via <strong>PhonePe / UPI</strong> and confirmed on{' '}
-                <strong>WhatsApp</strong> ({PHONE_PRIMARY_DISPLAY} / {PHONE_SECONDARY_DISPLAY}).
-                Listed menu prices cover the freshly baked product only.{' '}
+                Orders can be paid via <strong>Online UPI</strong> or{' '}
+                <strong>Cash on Delivery (COD)</strong> and confirmed on <strong>WhatsApp</strong> (
+                {PHONE_PRIMARY_DISPLAY} / {PHONE_SECONDARY_DISPLAY}). Listed menu prices cover the
+                freshly baked product only.{' '}
                 <strong>
                   All delivery and courier charges are to be paid directly by the customer to the
                   delivery partner
@@ -1833,8 +1875,8 @@ export function App() {
               </div>
               <p className="text-xs leading-relaxed">
                 Small-batch festive cakes, rum balls &amp; custom sponges baked fresh in Hyderabad.
-                Pay via PhonePe / UPI, confirm on WhatsApp, and pay delivery charges directly to the
-                delivery partner.
+                Pay online via UPI or COD, confirm on WhatsApp, and pay delivery charges directly to
+                the delivery partner.
               </p>
               <div className="text-xs space-y-1 text-amber-200/90 pt-1">
                 <div>
@@ -2072,58 +2114,104 @@ export function App() {
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-400/30 text-xs text-amber-100/95 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-purple-200 flex items-center gap-1.5">
-                      <QrCode className="w-4 h-4 text-purple-300 shrink-0" />
-                      Pay via PhonePe / GPay / UPI
-                    </span>
+                {/* Payment Method Selector: Pay Online via UPI vs Cash on Delivery (COD) */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    Payment Option
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setShowQrBox((v) => !v)}
-                      className="text-[11px] underline text-purple-200"
+                      onClick={() => setPaymentMethod('upi')}
+                      className={`py-2 px-3 rounded-xl text-xs border flex items-center justify-center gap-1.5 ${
+                        paymentMethod === 'upi'
+                          ? 'bg-purple-600 text-white font-semibold border-purple-400'
+                          : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
+                      }`}
                     >
-                      {showQrBox ? 'Hide QR' : 'Show QR'}
+                      <QrCode className="w-3.5 h-3.5" />
+                      Pay Online via UPI
                     </button>
-                  </div>
-
-                  {showQrBox && (
-                    <div className="flex flex-col items-center bg-white p-2.5 rounded-xl">
-                      <img
-                        src={upiQrImageUrl}
-                        alt="UPI Payment QR Code"
-                        className="w-36 h-36 object-contain"
-                      />
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between bg-[#1a0f0a] px-3 py-2 rounded-lg border border-purple-400/25">
-                    <span className="font-mono text-xs text-amber-200">{upiId}</span>
                     <button
                       type="button"
-                      onClick={handleCopyUpi}
-                      className="inline-flex items-center gap-1 text-[11px] text-purple-200 hover:text-white"
+                      onClick={() => setPaymentMethod('cod')}
+                      className={`py-2 px-3 rounded-xl text-xs border flex items-center justify-center gap-1.5 ${
+                        paymentMethod === 'cod'
+                          ? 'bg-amber-500 text-[#1a0f0a] font-semibold border-amber-400'
+                          : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
+                      }`}
                     >
-                      {copiedUpi ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-green-400" /> Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" /> Copy UPI
-                        </>
-                      )}
+                      <Banknote className="w-3.5 h-3.5" />
+                      Cash on Delivery (COD)
                     </button>
                   </div>
-
-                  <input
-                    type="text"
-                    value={upiRefInput}
-                    onChange={(e) => setUpiRefInput(e.target.value)}
-                    placeholder="Optional: 12-digit UPI UTR / Ref No."
-                    className="w-full bg-[#1a0f0a] border border-purple-400/30 rounded-lg px-3 py-2 text-xs text-amber-100 placeholder:text-amber-100/40"
-                  />
                 </div>
+
+                {paymentMethod === 'upi' ? (
+                  <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-400/30 text-xs text-amber-100/95 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-purple-200 flex items-center gap-1.5">
+                        <QrCode className="w-4 h-4 text-purple-300 shrink-0" />
+                        Pay via PhonePe / GPay / UPI
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowQrBox((v) => !v)}
+                        className="text-[11px] underline text-purple-200"
+                      >
+                        {showQrBox ? 'Hide QR' : 'Show QR'}
+                      </button>
+                    </div>
+
+                    {showQrBox && (
+                      <div className="flex flex-col items-center bg-white p-2.5 rounded-xl">
+                        <img
+                          src={upiQrImageUrl}
+                          alt="UPI Payment QR Code"
+                          className="w-36 h-36 object-contain"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between bg-[#1a0f0a] px-3 py-2 rounded-lg border border-purple-400/25">
+                      <span className="font-mono text-xs text-amber-200">{upiId}</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyUpi}
+                        className="inline-flex items-center gap-1 text-[11px] text-purple-200 hover:text-white"
+                      >
+                        {copiedUpi ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-green-400" /> Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" /> Copy UPI
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={upiRefInput}
+                      onChange={(e) => setUpiRefInput(e.target.value)}
+                      placeholder="Optional: 12-digit UPI UTR / Ref No."
+                      className="w-full bg-[#1a0f0a] border border-purple-400/30 rounded-lg px-3 py-2 text-xs text-amber-100 placeholder:text-amber-100/40"
+                    />
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl bg-[#2a170e] border border-amber-400/30 text-xs text-amber-100/90 space-y-1">
+                    <div className="font-semibold text-amber-200 flex items-center gap-1.5">
+                      <Banknote className="w-4 h-4 text-amber-300 shrink-0" />
+                      Cash on Delivery (COD) Selected
+                    </div>
+                    <p className="text-amber-100/75">
+                      Confirm your order on WhatsApp below. Item payment and delivery charges are
+                      settled at delivery/dispatch as coordinated on WhatsApp.
+                    </p>
+                  </div>
+                )}
 
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100/90 flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
