@@ -1872,4 +1872,361 @@ export function App() {
                 </div>
                 <div>
                   Alternate Phone / WhatsApp:{' '}
-                  <a href={`tel:+${WHATSAPP_SECONDARY}`}
+                  <a href={`tel:+${WHATSAPP_SECONDARY}`} className="underline">
+                    {PHONE_SECONDARY_DISPLAY}
+                  </a>
+                </div>
+                <div>
+                  Email:{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="font-semibold text-amber-200 uppercase tracking-wider text-xs">
+                Quick Links
+              </div>
+              <div className="flex flex-col space-y-1.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('store')}
+                  className="text-left hover:text-amber-300"
+                >
+                  Christmas 2026 Menu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('blog')}
+                  className="text-left hover:text-amber-300"
+                >
+                  Baking Blog &amp; Guides
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('about')}
+                  className="text-left hover:text-amber-300"
+                >
+                  About Us &amp; Contact
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('admin')}
+                  className="text-left hover:text-amber-300"
+                >
+                  Admin Order Tracker
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="font-semibold text-amber-200 uppercase tracking-wider text-xs">
+                Policies &amp; Disclosures
+              </div>
+              <div className="flex flex-col space-y-1.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('disclosure')}
+                  className="text-left hover:text-amber-300 flex items-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5 text-amber-400" />
+                  Affiliate Disclosure
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('privacy')}
+                  className="text-left hover:text-amber-300"
+                >
+                  Privacy Policy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('terms')}
+                  className="text-left hover:text-amber-300"
+                >
+                  Terms, Delivery &amp; Refund Policy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-amber-500/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-amber-100/60">
+            <div>© 2026 BreadznBakez — Cakes &amp; More… All rights reserved.</div>
+            <div>As an Amazon Associate I earn from qualifying purchases.</div>
+          </div>
+        </div>
+      </footer>
+
+      {isCartOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end">
+          <div className="w-full max-w-md bg-[#1f110a] border-l border-amber-500/30 h-full flex flex-col justify-between p-6 overflow-y-auto">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-amber-500/20 pb-4">
+                <div>
+                  <h2 className="text-xl font-serif font-bold text-amber-300">Your Festive Order</h2>
+                  <p className="text-[11px] text-amber-100/60">Ref: {currentOrderId}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsCartOpen(false)}
+                  className="p-1.5 rounded-lg text-amber-200 hover:bg-amber-500/20"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {cart.length === 0 ? (
+                <div className="py-12 text-center text-amber-100/70 space-y-3">
+                  <ShoppingBag className="w-10 h-10 mx-auto text-amber-400/50" />
+                  <p>Your order basket is empty.</p>
+                  <button
+                    type="button"
+                    onClick={() => setIsCartOpen(false)}
+                    className="text-sm text-amber-300 underline"
+                  >
+                    Browse Christmas Specials
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-3">
+                    {cart.map((item, idx) => (
+                      <div
+                        key={`${item.product.id}-${idx}`}
+                        className="bg-[#2a170e] border border-amber-500/20 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="font-semibold text-sm text-amber-200">
+                            {item.product.name}
+                          </div>
+                          {item.customNote && (
+                            <div className="text-xs text-amber-400">{item.customNote}</div>
+                          )}
+                          <div className="text-xs text-amber-100/75">
+                            {item.product.price
+                              ? `₹${item.product.price} each`
+                              : 'Custom price confirmed on WhatsApp'}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(idx, -1)}
+                            className="p-1 rounded-lg bg-[#1a0f0a] border border-amber-500/30 text-amber-200"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-sm font-semibold w-5 text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(idx, 1)}
+                            className="p-1 rounded-lg bg-[#1a0f0a] border border-amber-500/30 text-amber-200"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-3 pt-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+                      Delivery Method
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDeliveryMode('hyderabad')}
+                        className={`py-2 px-3 rounded-xl text-xs border ${
+                          deliveryMode === 'hyderabad'
+                            ? 'bg-amber-500 text-[#1a0f0a] font-semibold border-amber-400'
+                            : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
+                        }`}
+                      >
+                        Hyderabad Local
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeliveryMode('outstation')}
+                        className={`py-2 px-3 rounded-xl text-xs border ${
+                          deliveryMode === 'outstation'
+                            ? 'bg-amber-500 text-[#1a0f0a] font-semibold border-amber-400'
+                            : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
+                        }`}
+                      >
+                        Outstation Courier
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Your Name"
+                      className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
+                    />
+                    <input
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      placeholder="Your Mobile / WhatsApp Number"
+                      className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
+                    />
+                    <textarea
+                      rows={2}
+                      value={customerAddress}
+                      onChange={(e) => setCustomerAddress(e.target.value)}
+                      placeholder="Delivery Address & Pincode"
+                      className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="pt-4 border-t border-amber-500/20 space-y-3 mt-6">
+                <div className="flex items-center justify-between text-base font-bold text-amber-200">
+                  <span>Items Subtotal</span>
+                  <span>
+                    ₹{subtotal}
+                    {hasCustomItem ? ' + Custom Quote' : ''}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    Payment Option
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('upi')}
+                      className={`py-2 px-3 rounded-xl text-xs border flex items-center justify-center gap-1.5 ${
+                        paymentMethod === 'upi'
+                          ? 'bg-purple-600 text-white font-semibold border-purple-400'
+                          : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
+                      }`}
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      Pay Online via UPI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('cod')}
+                      className={`py-2 px-3 rounded-xl text-xs border flex items-center justify-center gap-1.5 ${
+                        paymentMethod === 'cod'
+                          ? 'bg-amber-500 text-[#1a0f0a] font-semibold border-amber-400'
+                          : 'bg-[#1a0f0a] text-amber-100/80 border-amber-500/20'
+                      }`}
+                    >
+                      <Banknote className="w-3.5 h-3.5" />
+                      Cash on Delivery (COD)
+                    </button>
+                  </div>
+                </div>
+
+                {paymentMethod === 'upi' ? (
+                  <div className="p-3.5 rounded-xl bg-purple-950/50 border border-purple-400/30 text-xs text-amber-100/95 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-purple-200 flex items-center gap-1.5">
+                        <QrCode className="w-4 h-4 text-purple-300 shrink-0" />
+                        Pay via PhonePe / GPay / UPI
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowQrBox((v) => !v)}
+                        className="text-[11px] underline text-purple-200"
+                      >
+                        {showQrBox ? 'Hide QR' : 'Show QR'}
+                      </button>
+                    </div>
+
+                    {showQrBox && (
+                      <div className="flex flex-col items-center bg-white p-2.5 rounded-xl">
+                        <img
+                          src={UPI_QR_IMAGE_URL}
+                          alt="BreadznBakez UPI QR Code"
+                          className="w-40 h-40 object-contain"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between bg-[#1a0f0a] px-3 py-2 rounded-lg border border-purple-400/25">
+                      <span className="font-mono text-xs text-amber-200">{upiId}</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyUpi}
+                        className="inline-flex items-center gap-1 text-[11px] text-purple-200 hover:text-white"
+                      >
+                        {copiedUpi ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-green-400" /> Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" /> Copy UPI
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={upiRefInput}
+                      onChange={(e) => setUpiRefInput(e.target.value)}
+                      placeholder="Optional: 12-digit UPI UTR / Ref No."
+                      className="w-full bg-[#1a0f0a] border border-purple-400/30 rounded-lg px-3 py-2 text-xs text-amber-100 placeholder:text-amber-100/40"
+                    />
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl bg-[#2a170e] border border-amber-400/30 text-xs text-amber-100/90 space-y-1">
+                    <div className="font-semibold text-amber-200 flex items-center gap-1.5">
+                      <Banknote className="w-4 h-4 text-amber-300 shrink-0" />
+                      Cash on Delivery (COD) Selected
+                    </div>
+                    <p className="text-amber-100/75">
+                      Confirm your order on WhatsApp below. Item payment and delivery charges are
+                      settled at delivery/dispatch as coordinated on WhatsApp.
+                    </p>
+                  </div>
+                )}
+
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100/90 flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Delivery Charges:</strong> Paid directly to the delivery partner upon
+                    dispatch/delivery.
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleConfirmOrder(WHATSAPP_PRIMARY)}
+                  className="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Confirm Order on WhatsApp ({PHONE_PRIMARY_DISPLAY})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleConfirmOrder(WHATSAPP_SECONDARY)}
+                  className="w-full bg-[#2a170e] hover:bg-[#361e12] border border-amber-500/30 text-amber-200 font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition"
+                >
+                  Alternate WhatsApp ({PHONE_SECONDARY_DISPLAY})
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
