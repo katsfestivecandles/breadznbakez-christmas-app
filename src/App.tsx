@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   ShoppingBag,
   Phone,
+  Mail,
   Truck,
   Package,
   Clock,
@@ -17,6 +18,7 @@ import {
   ArrowLeft,
   MessageCircle,
   Info,
+  Smartphone,
 } from 'lucide-react';
 
 type PageView = 'store' | 'blog' | 'about' | 'disclosure' | 'privacy' | 'terms';
@@ -56,6 +58,9 @@ interface BlogPost {
   }[];
 }
 
+const LOGO_URL =
+  'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Christmas%20Rum%20Balls%20Dessert%20Display.png?updatedAt=1796466509321';
+
 const PRODUCTS: Product[] = [
   {
     id: 'rich-rum-cake',
@@ -67,7 +72,7 @@ const PRODUCTS: Product[] = [
       'Dark, moist, small-batch spiced fruit cake generously soaked in aged rum and topped with glazed cherries and crunchy walnuts.',
     shelfLife: '6–8 months in a cool, dry place',
     image:
-      'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=800&q=80',
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rich%20Rum%20Cake%20with%20Cherries%20and%20Walnuts.png?updatedAt=1796466509714',
     badge: 'Bestseller',
   },
   {
@@ -77,10 +82,10 @@ const PRODUCTS: Product[] = [
     price: 475,
     priceLabel: '₹475',
     description:
-      'Traditional festive fruit cake richly studded with candied citrus peel, plump raisins, cherries, and aromatic holiday spices.',
+      'Traditional festive fruit cake richly studded with candied citrus peel, plump raisins, cherries, and warm holiday spices.',
     shelfLife: '6–8 months in a cool, dry place',
     image:
-      'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?auto=format&fit=crop&w=800&q=80',
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Festive%20Christmas%20Fruit%20Cake%20Advertisement.png?updatedAt=1796145240790',
     badge: 'Classic Holiday Bake',
   },
   {
@@ -93,7 +98,7 @@ const PRODUCTS: Product[] = [
       'Velvety dark chocolate and rum-infused cake truffles rolled in fine desiccated coconut and finished with a festive cherry crown.',
     shelfLife: '6–8 months in a cool, dry place',
     image:
-      'https://images.unsplash.com/photo-1548365328-8c6db3220e4c?auto=format&fit=crop&w=800&q=80',
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Festive%20Christmas%20Fruit%20Cake%20in%20Gold%20Glow.png?updatedAt=1796466509696',
   },
   {
     id: 'custom-sponge-cake',
@@ -105,13 +110,12 @@ const PRODUCTS: Product[] = [
       'Light, airy, buttery vanilla sponge cake baked fresh to order. Available plain, dusted with icing sugar, or customised for your celebration.',
     shelfLife: 'Best enjoyed fresh (store in airtight container)',
     image:
-      'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=80',
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rustic%20Plain%20Sponge%20Cake%20Advertisement.png?updatedAt=1796466509329',
     badge: 'Made to Order',
     isCustom: true,
   },
 ];
 
-// Strictly baking & cake-storage niche posts compliant with Google Search & Amazon Associates policies
 const BLOG_POSTS: BlogPost[] = [
   {
     id: 'store-fruit-cake',
@@ -173,6 +177,9 @@ const BLOG_POSTS: BlogPost[] = [
 
 const WHATSAPP_PRIMARY = '918309439159';
 const WHATSAPP_SECONDARY = '917032898937';
+const PHONE_PRIMARY_DISPLAY = '+91 83094 39159';
+const PHONE_SECONDARY_DISPLAY = '+91 70328 98937';
+const CONTACT_EMAIL = 'katsfestivecandles@gmail.com';
 
 export function App() {
   const [activePage, setActivePage] = useState<PageView>('store');
@@ -182,6 +189,7 @@ export function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [customSpongeNote, setCustomSpongeNote] = useState('');
   const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
 
   useEffect(() => {
@@ -225,7 +233,7 @@ export function App() {
 
   const buildWhatsAppOrderUrl = (phoneNumber: string) => {
     const lines = [
-      `Hello BreadznBakez! I would like to place a Christmas 2026 order:`,
+      `Hello BreadznBakez! I would like to confirm my Christmas 2026 order:`,
       ``,
       ...cart.map((item, idx) => {
         const priceStr = item.product.price
@@ -235,14 +243,16 @@ export function App() {
         return `${idx + 1}. ${item.product.name}${noteStr} x${item.quantity} — ${priceStr}`;
       }),
       ``,
-      `Item Subtotal: ₹${subtotal}${hasCustomItem ? ' + Custom Sponge quote' : ''}`,
+      `Items Subtotal: ₹${subtotal}${hasCustomItem ? ' + Custom Sponge quote' : ''}`,
+      `Payment Method: PhonePe (payment screenshot attached / to be shared)`,
       `Delivery Option: ${
         deliveryMode === 'hyderabad'
           ? 'Hyderabad Local Delivery (Dispatch: Dec 20, 2026 via Rapido / Uber Parcel)'
           : 'Outstation Pan-India Courier (Cutoff: Dec 15, 2026)'
       }`,
       `Delivery Charges: To be paid directly to the delivery partner`,
-      customerName ? `Name: ${customerName}` : '',
+      customerName ? `Customer Name: ${customerName}` : '',
+      customerPhone ? `Customer Phone/Mobile: ${customerPhone}` : '',
       customerAddress ? `Delivery Address: ${customerAddress}` : '',
     ].filter(Boolean);
 
@@ -251,12 +261,24 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#1a0f0a] text-[#fdf6e9] flex flex-col font-sans">
-      {/* Top Compliance & Dispatch Notice Bar */}
-      <div className="bg-[#7c1d1d] text-[#fdf6e9] text-xs sm:text-sm py-2 px-4 text-center border-b border-amber-500/30">
-        <span className="font-semibold">Christmas 2026 Pre-Orders Open:</span> Outstation Courier
-        Cutoff <span className="underline">Dec 15</span> • Hyderabad Local Dispatch{' '}
-        <span className="underline">Dec 20</span> • Delivery charges paid directly to delivery
-        partner
+      {/* Top Dispatch & Contact Bar */}
+      <div className="bg-[#7c1d1d] text-[#fdf6e9] text-xs sm:text-sm py-2 px-4 border-b border-amber-500/30">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
+          <div>
+            <span className="font-semibold">Christmas 2026 Pre-Orders:</span> Outstation Cutoff{' '}
+            <span className="underline">Dec 15</span> • Hyderabad Dispatch{' '}
+            <span className="underline">Dec 20</span> • Pay via PhonePe &amp; confirm on WhatsApp
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
+            <a href={`tel:${WHATSAPP_PRIMARY}`} className="hover:underline font-medium">
+              📞 {PHONE_PRIMARY_DISPLAY}
+            </a>
+            <span>•</span>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline font-medium">
+              ✉️ {CONTACT_EMAIL}
+            </a>
+          </div>
+        </div>
       </div>
 
       {/* Main Navigation Header */}
@@ -267,13 +289,20 @@ export function App() {
               setActivePage('store');
               setSelectedPost(null);
             }}
-            className="text-left group"
+            className="text-left group flex items-center gap-3"
           >
-            <div className="text-2xl sm:text-3xl font-serif font-bold tracking-wide text-amber-300 group-hover:text-amber-200 transition">
-              BreadznBakez
-            </div>
-            <div className="text-[11px] tracking-[0.25em] uppercase text-amber-100/70">
-              Cakes &amp; More…
+            <img
+              src={LOGO_URL}
+              alt="BreadznBakez — Cakes & More logo"
+              className="w-11 h-11 rounded-full object-cover border border-amber-400/50 shrink-0"
+            />
+            <div>
+              <div className="text-2xl sm:text-3xl font-serif font-bold tracking-wide text-amber-300 group-hover:text-amber-200 transition">
+                BreadznBakez
+              </div>
+              <div className="text-[11px] tracking-[0.25em] uppercase text-amber-100/70">
+                Cakes &amp; More…
+              </div>
             </div>
           </button>
 
@@ -344,7 +373,7 @@ export function App() {
                 <p className="max-w-2xl mx-auto text-amber-100/80 text-base sm:text-lg">
                   Handcrafted Rich Rum Cakes, classic Christmas Fruit Cakes, velvety Rum Balls, and
                   custom celebration sponges—available for Hyderabad local delivery and pan-India
-                  courier shipping.
+                  courier shipping. Pay via PhonePe and confirm your order on WhatsApp.
                 </p>
 
                 {/* Delivery Mode & Direct Payment Banner */}
@@ -388,7 +417,7 @@ export function App() {
                             <>
                               <strong className="text-amber-200">Hyderabad Dispatch:</strong>{' '}
                               Scheduled for <strong>December 20, 2026</strong> via Rapido / Uber
-                              Parcel (or scheduled local pickup).
+                              Parcel.
                             </>
                           ) : (
                             <>
@@ -402,12 +431,10 @@ export function App() {
                       <div className="flex items-start gap-2.5">
                         <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                         <div>
-                          <strong className="text-amber-200">Delivery Charges:</strong> Actual
-                          delivery/courier charges are{' '}
-                          <strong className="underline">
-                            to be paid directly to the delivery partner
-                          </strong>{' '}
-                          upon dispatch or arrival.
+                          <strong className="text-amber-200">Delivery Charges:</strong> Paid
+                          directly to the delivery partner upon dispatch or arrival. Order items via{' '}
+                          <strong className="text-amber-200">PhonePe</strong> &amp; confirm on{' '}
+                          <strong className="text-amber-200">WhatsApp</strong>.
                         </div>
                       </div>
                     </div>
@@ -441,7 +468,7 @@ export function App() {
                     className="bg-[#24130b] border border-amber-500/25 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-amber-400/50 transition shadow-lg"
                   >
                     <div>
-                      <div className="relative h-48 overflow-hidden bg-[#140b07]">
+                      <div className="relative h-52 overflow-hidden bg-[#140b07]">
                         <img
                           src={product.image}
                           alt={product.name}
@@ -456,11 +483,9 @@ export function App() {
                       </div>
 
                       <div className="p-5 space-y-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-lg font-serif font-bold text-amber-200 leading-snug">
-                            {product.name}
-                          </h3>
-                        </div>
+                        <h3 className="text-lg font-serif font-bold text-amber-200 leading-snug">
+                          {product.name}
+                        </h3>
                         <p className="text-xs font-medium text-amber-400">{product.subtitle}</p>
                         <p className="text-sm text-amber-100/80 leading-relaxed">
                           {product.description}
@@ -517,7 +542,7 @@ export function App() {
               </div>
             </section>
 
-            {/* Baking Blog Preview Strip (Internal Linking for SEO) */}
+            {/* Baking Blog Preview Strip */}
             <section className="max-w-6xl mx-auto px-4 pb-14">
               <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -572,7 +597,6 @@ export function App() {
         {/* Google & Amazon Associates Compliant Baking Blog View */}
         {activePage === 'blog' && (
           <section className="max-w-4xl mx-auto px-4 py-12 space-y-8">
-            {/* Mandatory Top-of-Page Amazon Associates Disclosure */}
             <div className="bg-amber-500/10 border border-amber-400/30 rounded-xl p-4 text-xs sm:text-sm text-amber-100/90">
               <strong>Affiliate Disclosure:</strong> As an Amazon Associate I earn from qualifying
               purchases. Some articles below include links to baking tools and storage containers
@@ -611,7 +635,6 @@ export function App() {
                   ))}
                 </div>
 
-                {/* Compliant Amazon Product Recommendations (No hardcoded prices, rel="nofollow sponsored") */}
                 <div className="pt-6 border-t border-amber-500/20 space-y-4">
                   <h2 className="text-xl font-serif font-bold text-amber-300">
                     Recommended Baking &amp; Storage Gear
@@ -682,7 +705,7 @@ export function App() {
           </section>
         )}
 
-        {/* About & Contact Page (E-E-A-T Compliance) */}
+        {/* About & Contact Page */}
         {activePage === 'about' && (
           <section className="max-w-3xl mx-auto px-4 py-12 space-y-6">
             <div className="bg-[#24130b] border border-amber-500/25 rounded-2xl p-6 sm:p-10 space-y-6">
@@ -690,35 +713,53 @@ export function App() {
                 About BreadznBakez — Cakes &amp; More…
               </h1>
               <p className="text-amber-100/85 leading-relaxed">
-                <strong>BreadznBakez — Cakes &amp; More…</strong> is a home-grown artisanal bakery
-                based in <strong>Hyderabad, Telangana, India</strong>, specialising in small-batch
-                aged Christmas Rum Cakes, classic Fruit Cakes, chocolate-rum truffles, and custom
+                <strong>BreadznBakez — Cakes &amp; More…</strong> is an artisanal bakery based in{' '}
+                <strong>Hyderabad, Telangana, India</strong>, specialising in small-batch aged
+                Christmas Rum Cakes, classic Fruit Cakes, chocolate-rum truffles, and custom
                 celebration sponge cakes.
               </p>
               <p className="text-amber-100/85 leading-relaxed">
                 Every cake is baked in small batches using quality dried fruits, warm whole spices,
-                and real butter—with zero shortcuts—so your festive orders arrive fresh and stay
-                moist for 6 to 8 months when stored properly.
+                and real butter so your festive orders arrive fresh and stay moist for 6 to 8 months
+                when stored in a cool, dry place.
               </p>
 
               <div className="bg-[#1a0f0a] border border-amber-500/20 rounded-xl p-5 space-y-3">
                 <h2 className="text-lg font-serif font-bold text-amber-200">
-                  Direct Contact &amp; Ordering Support
+                  Direct Contact, PhonePe &amp; WhatsApp Ordering
                 </h2>
-                <ul className="space-y-2 text-sm text-amber-100/85">
+                <ul className="space-y-2.5 text-sm text-amber-100/85">
                   <li className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-amber-400" />
-                    <span>Primary WhatsApp / Call: +91 83094 39159</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-amber-400" />
-                    <span>Alternate Contact: +91 70328 98937</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-amber-400" />
+                    <Phone className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>
-                      Location: Hyderabad, Telangana (Local parcel dispatch &amp; pan-India
-                      shipping)
+                      Primary Phone / WhatsApp / PhonePe: <strong>{PHONE_PRIMARY_DISPLAY}</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Alternate Phone / WhatsApp: <strong>{PHONE_SECONDARY_DISPLAY}</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Email: <strong>{CONTACT_EMAIL}</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Smartphone className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Payment &amp; Order Confirmation: Pay via <strong>PhonePe</strong> and confirm
+                      your order on <strong>WhatsApp</strong>. Delivery charges are paid directly to
+                      the delivery partner.
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      Location: Hyderabad, Telangana (Local parcel dispatch on Dec 20 &amp;
+                      pan-India shipping before Dec 15)
                     </span>
                   </li>
                 </ul>
@@ -763,8 +804,9 @@ export function App() {
               </p>
               <p>
                 At <strong>BreadznBakez — Cakes &amp; More…</strong>, we respect your privacy. When
-                you place a bakery order via WhatsApp, we only collect the name, phone number, and
-                delivery address you voluntarily share to fulfil your cake delivery.
+                you place a bakery order via WhatsApp or contact us via phone or email (
+                {CONTACT_EMAIL}), we only use your name, mobile/phone number, and delivery address to
+                coordinate and fulfil your order.
               </p>
               <h2 className="text-xl font-serif font-bold text-amber-200 pt-2">
                 Cookies, Analytics &amp; Affiliate Tracking
@@ -792,16 +834,18 @@ export function App() {
                 Terms, Delivery &amp; Refund Policy
               </h1>
               <h2 className="text-xl font-serif font-bold text-amber-200">
-                1. Delivery Charges (Paid Directly to Delivery Partner)
+                1. Payments &amp; Direct Delivery Charges
               </h2>
               <p>
+                Orders can be paid via <strong>PhonePe</strong> and confirmed on{' '}
+                <strong>WhatsApp</strong> ({PHONE_PRIMARY_DISPLAY} / {PHONE_SECONDARY_DISPLAY}).
                 Listed menu prices cover the freshly baked product only.{' '}
                 <strong>
                   All delivery and courier charges are to be paid directly by the customer to the
                   delivery partner
                 </strong>{' '}
                 (such as Rapido, Uber Parcel, or outstation courier service) based on actual
-                distance/weight rates at the time of dispatch.
+                distance/weight rates at dispatch.
               </p>
               <h2 className="text-xl font-serif font-bold text-amber-200">
                 2. Christmas 2026 Dispatch Schedule
@@ -830,16 +874,29 @@ export function App() {
         )}
       </main>
 
-      {/* Compliant Footer with Required Legal & Policy Links */}
+      {/* Compliant Footer with Contact Info & Policy Links */}
       <footer className="bg-[#120905] border-t border-amber-500/20 text-amber-100/75 text-xs sm:text-sm">
         <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
           <div className="grid sm:grid-cols-3 gap-8">
-            <div className="space-y-2">
-              <div className="text-xl font-serif font-bold text-amber-300">BreadznBakez</div>
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src={LOGO_URL}
+                  alt="BreadznBakez logo"
+                  className="w-8 h-8 rounded-full object-cover border border-amber-400/40"
+                />
+                <span className="text-xl font-serif font-bold text-amber-300">BreadznBakez</span>
+              </div>
               <p className="text-xs leading-relaxed">
                 Small-batch festive cakes, rum balls &amp; custom sponges baked fresh in Hyderabad.
-                Delivery charges paid directly to the delivery partner.
+                Pay via PhonePe, confirm on WhatsApp, and pay delivery charges directly to the
+                delivery partner.
               </p>
+              <div className="text-xs space-y-1 text-amber-200/90 pt-1">
+                <div>Phone / WhatsApp: {PHONE_PRIMARY_DISPLAY}</div>
+                <div>Alternate Phone / WhatsApp: {PHONE_SECONDARY_DISPLAY}</div>
+                <div>Email: {CONTACT_EMAIL}</div>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -975,7 +1032,7 @@ export function App() {
                     ))}
                   </div>
 
-                  {/* Delivery Mode & Customer Info */}
+                  {/* Delivery Mode & Customer Details */}
                   <div className="space-y-3 pt-2">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-amber-300">
                       Delivery Method
@@ -1010,6 +1067,13 @@ export function App() {
                       placeholder="Your Name"
                       className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
                     />
+                    <input
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      placeholder="Your Mobile / WhatsApp Number"
+                      className="w-full bg-[#1a0f0a] border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm text-amber-100 placeholder:text-amber-100/40"
+                    />
                     <textarea
                       rows={2}
                       value={customerAddress}
@@ -1031,6 +1095,19 @@ export function App() {
                     {hasCustomItem ? ' + Custom Quote' : ''}
                   </span>
                 </div>
+
+                {/* PhonePe & Direct Delivery Notice */}
+                <div className="p-3 rounded-xl bg-purple-950/50 border border-purple-400/30 text-xs text-amber-100/95 space-y-1">
+                  <div className="font-semibold text-purple-200 flex items-center gap-1.5">
+                    <Smartphone className="w-4 h-4 text-purple-300 shrink-0" />
+                    Pay via PhonePe &amp; Confirm on WhatsApp
+                  </div>
+                  <p className="text-amber-100/80">
+                    Pay item subtotal via <strong>PhonePe</strong> ({PHONE_PRIMARY_DISPLAY}) and
+                    share your payment screenshot on WhatsApp to confirm your order.
+                  </p>
+                </div>
+
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-100/90 flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>
@@ -1046,7 +1123,7 @@ export function App() {
                   className="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  Send Order on WhatsApp (+91 83094 39159)
+                  Confirm Order on WhatsApp ({PHONE_PRIMARY_DISPLAY})
                 </a>
                 <a
                   href={buildWhatsAppOrderUrl(WHATSAPP_SECONDARY)}
@@ -1054,7 +1131,7 @@ export function App() {
                   rel="noopener noreferrer"
                   className="w-full bg-[#2a170e] hover:bg-[#361e12] border border-amber-500/30 text-amber-200 font-medium py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition"
                 >
-                  Alternate WhatsApp (+91 70328 98937)
+                  Alternate WhatsApp ({PHONE_SECONDARY_DISPLAY})
                 </a>
               </div>
             )}
