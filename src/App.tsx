@@ -83,6 +83,18 @@ const ORDER_STATUSES: OrderStatus[] = [
   'Delivered'
 ];
 
+function normalizeOrderStatus(raw?: string): OrderStatus {
+  if (!raw) return 'Received';
+  const clean = raw.trim().toLowerCase();
+  if (clean === 'pending' || clean === 'received' || clean === 'new') return 'Received';
+  if (clean === 'confirmed') return 'Confirmed';
+  if (clean === 'baking') return 'Baking';
+  if (clean === 'packed') return 'Packed';
+  if (clean === 'dispatched' || clean === 'out for delivery') return 'Dispatched';
+  if (clean === 'delivered') return 'Delivered';
+  return 'Received';
+}
+
 interface OrderRecord {
   id?: string;
   order_code: string;
@@ -625,7 +637,7 @@ function mapSupabasePostToBlogPost(row: any): BlogPost {
   };
 }
 
-// IMPORTANT: For sb_publishable_ keys, send ONLY the `apikey` header (never Authorization: Bearer)
+// For sb_publishable_ keys, send ONLY the `apikey` header (never Authorization: Bearer)
 async function supabaseFetch(path: string, options: RequestInit = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
@@ -645,7 +657,8 @@ async function supabaseFetch(path: string, options: RequestInit = {}) {
 
 function mergeOrders(cloudList: OrderRecord[], cachedList: OrderRecord[]): OrderRecord[] {
   const map = new Map<string, OrderRecord>();
-  for (const item of [...cachedList, ...cloudList]) {
+  for (const raw of [...cachedList, ...cloudList]) {
+    const item: OrderRecord = { ...raw, status: normalizeOrderStatus(raw.status) };
     const key = item.id || item.order_code;
     const existing = map.get(key);
     map.set(key, existing ? { ...existing, ...item } : item);
@@ -658,7 +671,7 @@ function mergeOrders(cloudList: OrderRecord[], cachedList: OrderRecord[]): Order
 }
 
 function buildStatusWhatsAppUrl(order: OrderRecord, statusOverride?: OrderStatus): string {
-  const currentStatus = statusOverride || order.status;
+  const currentStatus = normalizeOrderStatus(statusOverride || order.status);
   const itemsText = Array.isArray(order.items)
     ? order.items.map((it) => `• ${it.name} x${it.quantity}`).join('\n')
     : '';
@@ -710,14 +723,8 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
-  // Admin PIN lock state
-  const [adminUnlocked, setAdminUnlocked] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('bnb_admin_unlocked') === '1';
-    } catch {
-      return false;
-    }
-  });
+  // Always require PIN 1987 on fresh load so /admin never opens without PIN
+  const [adminUnlocked, setAdminUnlocked] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
 
@@ -732,7 +739,10 @@ export default function App() {
   // Admin state
   const [orders, setOrders] = useState<OrderRecord[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
+      const raw = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
+      return Array.isArray(raw)
+        ? raw.map((o: any) => ({ ...o, status: normalizeOrderStatus(o.status) }))
+        : [];
     } catch {
       return [];
     }
@@ -813,9 +823,12 @@ export default function App() {
 
     try {
       const data = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
-      const cloudList = Array.isArray(data) ? data : [];
+      const cloudList: OrderRecord[] = (Array.isArray(data) ? data : []).map((o: any) => ({
+        ...o,
+        status: normalizeOrderStatus(o.status)
+      }));
 
-      // Backfill any local-only cached orders that didn't have a cloud UUID yet
+      // Push any local-only orders to Supabase so mobile and desktop share them
       const cloudCodes = new Set(cloudList.map((o) => o.order_code));
       const unsyncedLocal = cached.filter((o) => !o.id && o.order_code && !cloudCodes.has(o.order_code));
 
@@ -833,7 +846,9 @@ export default function App() {
           }
         }
         const refreshed = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
-        const finalCloud = Array.isArray(refreshed) ? refreshed : cloudList;
+        const finalCloud: OrderRecord[] = (Array.isArray(refreshed) ? refreshed : cloudList).map(
+          (o: any) => ({ ...o, status: normalizeOrderStatus(o.status) })
+        );
         setOrders(finalCloud);
         localStorage.setItem('bnb_orders_cache', JSON.stringify(finalCloud));
       } else {
@@ -847,9 +862,11 @@ export default function App() {
       setLastSyncedAt(new Date().toLocaleTimeString('en-IN'));
     } catch (err: any) {
       setCloudConnected(false);
-      if (cached.length > 0) setOrders(cached);
+      if (cached.length > 0) {
+        setOrders(cached.map((o) => ({ ...o, status: normalizeOrderStatus(o.status) })));
+      }
       setSyncNotice(
-        `Cloud database connection issue: ${err?.message || 'Check Supabase table & policies'}.`
+        `Cloud sync error: ${err?.message || 'Run the SQL table & GRANT statements in Supabase'}.`
       );
     } finally {
       if (!silent) setLoadingOrders(false);
@@ -887,24 +904,14 @@ export default function App() {
       setAdminUnlocked(true);
       setPinInput('');
       setPinError(null);
-      try {
-        sessionStorage.setItem('bnb_admin_unlocked', '1');
-      } catch {
-        // ignore
-      }
     } else {
-      setPinError('Incorrect PIN. Please try again.');
+      setPinError('Incorrect PIN. Please enter PIN 1987.');
     }
   };
 
   const handleLockAdmin = () => {
     setAdminUnlocked(false);
     setPinInput('');
-    try {
-      sessionStorage.removeItem('bnb_admin_unlocked');
-    } catch {
-      // ignore
-    }
   };
 
   const addToCart = (product: Product) => {
@@ -1044,7 +1051,8 @@ export default function App() {
     }
   };
 
-  const updateOrderStatus = async (order: OrderRecord, newStatus: OrderStatus) => {
+  const updateOrderStatus = async (order: OrderRecord, rawNewStatus: string) => {
+    const newStatus = normalizeOrderStatus(rawNewStatus);
     const key = order.id || order.order_code;
     const updatedList = orders.map((o) =>
       (o.id || o.order_code) === key ? { ...o, status: newStatus } : o
@@ -1071,8 +1079,8 @@ export default function App() {
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({ status: newStatus })
       });
-    } catch {
-      // keep optimistic state
+    } catch (err: any) {
+      setSyncNotice(`Status updated on screen; cloud save failed: ${err?.message || 'check permissions'}`);
     }
   };
 
@@ -1108,11 +1116,13 @@ export default function App() {
       : allBlogPosts.filter((p) => p.cluster === selectedCluster);
 
   const visibleOrders =
-    statusFilter === 'All' ? orders : orders.filter((o) => o.status === statusFilter);
+    statusFilter === 'All'
+      ? orders
+      : orders.filter((o) => normalizeOrderStatus(o.status) === statusFilter);
 
-  const receivedCount = orders.filter((o) => o.status === 'Received' || (o.status as string) === 'Pending').length;
-  const packedCount = orders.filter((o) => o.status === 'Packed').length;
-  const dispatchedCount = orders.filter((o) => o.status === 'Dispatched').length;
+  const receivedCount = orders.filter((o) => normalizeOrderStatus(o.status) === 'Received').length;
+  const packedCount = orders.filter((o) => normalizeOrderStatus(o.status) === 'Packed').length;
+  const dispatchedCount = orders.filter((o) => normalizeOrderStatus(o.status) === 'Dispatched').length;
 
   return (
     <div className="min-h-screen bg-[#140c07] text-[#f7efe6] font-sans selection:bg-amber-500 selection:text-black">
@@ -1311,7 +1321,7 @@ export default function App() {
         </main>
       )}
 
-      {/* BLOG VIEW: CLICKABLE FULL 600-800 WORD ARTICLES + KEYWORD CLUSTERS + AMAZON AFFILIATE LINKS */}
+      {/* BLOG VIEW */}
       {activeTab === 'blog' && (
         <main className="mx-auto max-w-5xl px-4 py-10">
           {!activePost ? (
@@ -1621,7 +1631,7 @@ export default function App() {
         </main>
       )}
 
-      {/* ADMIN ORDER TRACKER (PIN 1987 + ALL PAST & PRESENT ORDERS + RECEIVED -> PACKED -> DISPATCHED) */}
+      {/* ADMIN ORDER TRACKER */}
       {activeTab === 'admin' && (
         <main className="mx-auto max-w-5xl px-4 py-10 space-y-8">
           {!adminUnlocked ? (
@@ -1692,7 +1702,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Pipeline Counters: Received -> Packed -> Dispatched */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button
                   onClick={() => setStatusFilter('All')}
@@ -1757,7 +1766,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Import Order from WhatsApp Message */}
               <div className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-6">
                 <h2 className="flex items-center gap-2 text-base font-bold text-amber-300">
                   <ClipboardPaste className="h-4 w-4" /> Import Order from WhatsApp Message
@@ -1781,7 +1789,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Orders List */}
               {visibleOrders.length === 0 ? (
                 <div className="rounded-2xl border border-amber-500/20 bg-[#1c110a] p-8 text-center text-sm text-amber-100/70">
                   No orders in this filter yet.
@@ -1789,17 +1796,18 @@ export default function App() {
               ) : (
                 <div className="space-y-4">
                   {visibleOrders.map((order, idx) => {
+                    const currentStatus = normalizeOrderStatus(order.status);
                     const orderKey = order.id || `${order.order_code}-${idx}`;
                     const isPackedOrDispatched =
-                      order.status === 'Packed' ||
-                      order.status === 'Dispatched' ||
+                      currentStatus === 'Packed' ||
+                      currentStatus === 'Dispatched' ||
                       highlightedOrderKey === orderKey;
 
                     return (
                       <div
                         key={orderKey}
                         className={`rounded-2xl border p-5 transition ${
-                          order.status === 'Dispatched'
+                          currentStatus === 'Dispatched'
                             ? 'border-sky-400/50 bg-[#121922]'
                             : isPackedOrDispatched
                             ? 'border-emerald-400/50 bg-[#1a180c]'
@@ -1815,12 +1823,12 @@ export default function App() {
                               <span className="text-sm font-semibold text-white">
                                 — {order.customer_name}
                               </span>
-                              {order.status === 'Packed' && (
+                              {currentStatus === 'Packed' && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                                   <PackageCheck className="h-3 w-3" /> Packed
                                 </span>
                               )}
-                              {order.status === 'Dispatched' && (
+                              {currentStatus === 'Dispatched' && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
                                   <Truck className="h-3 w-3" /> Dispatched
                                 </span>
@@ -1840,9 +1848,9 @@ export default function App() {
                           <div className="flex flex-wrap items-center gap-2.5">
                             <span className="text-lg font-bold text-amber-300">₹{order.total_amount}</span>
                             <select
-                              value={order.status}
+                              value={currentStatus}
                               onChange={(e) =>
-                                updateOrderStatus(order, e.target.value as OrderStatus)
+                                updateOrderStatus(order, e.target.value)
                               }
                               className="rounded-lg border border-amber-400/40 bg-[#120a05] px-3 py-1.5 text-xs font-semibold text-amber-200 focus:outline-none"
                             >
@@ -1867,8 +1875,8 @@ export default function App() {
                             ))}
                         </div>
 
-                        {(order.status === 'Packed' ||
-                          order.status === 'Dispatched' ||
+                        {(currentStatus === 'Packed' ||
+                          currentStatus === 'Dispatched' ||
                           order.dispatch_notes) && (
                           <div className="mt-3">
                             <input
@@ -1886,19 +1894,19 @@ export default function App() {
                             Notify customer on WhatsApp with current status:
                           </span>
                           <a
-                            href={buildStatusWhatsAppUrl(order)}
+                            href={buildStatusWhatsAppUrl(order, currentStatus)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                              order.status === 'Dispatched'
+                              currentStatus === 'Dispatched'
                                 ? 'bg-sky-400 text-black hover:bg-sky-300'
-                                : order.status === 'Packed'
+                                : currentStatus === 'Packed'
                                 ? 'bg-emerald-400 text-black hover:bg-emerald-300'
                                 : 'bg-amber-400/15 text-amber-300 border border-amber-400/40 hover:bg-amber-400/25'
                             }`}
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
-                            Share {order.status} on WhatsApp
+                            Share {currentStatus} on WhatsApp
                           </a>
                         </div>
                       </div>
