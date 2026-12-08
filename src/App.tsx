@@ -23,7 +23,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Tag,
-  HelpCircle
+  HelpCircle,
+  CheckCircle2
 } from 'lucide-react';
 
 const SUPABASE_URL = 'https://gpbvmqubhwmpcvvjccti.supabase.co';
@@ -180,35 +181,38 @@ const SEED_BLOG_POSTS: BlogPost[] = [
     cluster: 'Christmas Rum Cake',
     primaryKeyword: 'Christmas rum cake Hyderabad',
     secondaryKeywords: [
-      'how to mature rum cake',
-      'rich plum rum cake storage',
-      'homemade Christmas rum cake recipe tips'
+      'how to mature rum cake at home',
+      'rich plum rum cake storage India',
+      'Christmas rum cake shelf life',
+      'best rum cake in Hyderabad'
     ],
     title: 'How to Mature & Store a Christmas Rich Rum Cake for Deep Holiday Flavour',
     metaDescription:
-      'Learn how small-batch Christmas rich rum cakes are matured with rum-soaked cherries and walnuts, plus the best airtight storage method in Hyderabad.',
-    readTime: '4 min read',
+      'Complete 2026 guide on soaking dried fruits, baking, maturing, and storing a traditional Christmas rich rum cake in Hyderabad and warm Indian climates.',
+    readTime: '5 min read',
     publishedDate: 'December 2026',
     heroImage:
       'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rich%20Rum%20Cake%20with%20Cherries%20and%20Walnuts.png?updatedAt=1796466509714',
     directAnswer:
-      'To mature a Christmas Rich Rum Cake properly, cool it completely on a wire rack after baking, wrap it tightly in parchment paper and foil, and store it in an airtight container at cool room temperature (or refrigerated in warm Indian weather) for 1 to 3 weeks so the rum, spices, and dried fruits meld into a moist, rich crumb.',
+      'To mature a Christmas Rich Rum Cake properly, cool it completely on a wire rack after baking, wrap it tightly in unbleached parchment paper and food-grade wrap, and store it inside an airtight container in a cool spot (or refrigerated in warm Indian weather) for 1 to 3 weeks so the aged rum, warm spices, and soaked fruits meld into a moist, rich crumb.',
     sections: [
       {
-        heading: '1. Pre-Soaking Dried Cherries, Raisins & Walnuts',
+        heading: '1. Why Pre-Soaking Cherries, Raisins & Walnuts Transforms the Crumb',
         paragraphs: [
-          'The secret behind an authentic Christmas rum cake starts long before the oven is preheated. Plumping dark raisins, glazed cherries, candied orange peel, and chopped walnuts in aged rum keeps the fruit juicy during slow baking rather than drawing moisture out of the cake batter.',
-          'When preparing small batches in our Hyderabad kitchen, we weigh every fruit, spice, and flour batch to the exact gram so every 500g loaf bakes evenly without sinking fruit.'
+          'An authentic Christmas Rich Rum Cake owes its deep aroma and tender bite to the preparation that happens days before the oven is even switched on. When dried black raisins, golden sultanas, glazed red cherries, candied citrus peel, and chopped walnuts are soaked in dark rum and warm spices, the fruit plumps up with moisture instead of pulling hydration out of the surrounding cake batter during a long, slow bake.',
+          'In our Hyderabad kitchen, every batch of Rich Rum Cake is measured by weight rather than volume cups. Weighing flour, brown sugar, butter, and soaked fruit to the exact gram keeps the batter dense enough to suspend heavy walnuts and cherries evenly from top to bottom without sinking.',
+          'If you are baking at home, store your soaking fruit in a clean glass jar with a tight lid and gently swirl it once a day so the spices distribute evenly through the fruit.'
         ],
         inlineAffiliate: {
-          anchorText: 'digital kitchen weighing scale in grams',
+          anchorText: 'digital kitchen weighing scale with 1g precision',
           query: 'digital kitchen weighing scale grams baking'
         }
       },
       {
-        heading: '2. Slow Baking in Heavy-Gauge Cake Tins',
+        heading: '2. Slow Baking & Feeding the Cake After It Leaves the Oven',
         paragraphs: [
-          'Dense fruit and rum batters need gentle, steady heat so the exterior caramelizes to a deep mahogany brown without drying the center. Lining the pan with unbleached parchment paper prevents edge scorching and lets the cake release cleanly.'
+          'Rich fruit and rum batters contain a high proportion of caramelized sugar and dried fruit, which can scorch at high temperatures. Baking at a steady, moderate heat inside a thick-walled tin lined with two layers of baking parchment protects the sides and base while allowing the center to cook through gently.',
+          'The moment the cake comes out of the oven and rests for 15 minutes, bakers traditionally brush a light glaze of rum over the warm surface using a silicone pastry brush. Because the crumb is still warm and porous, it absorbs the aroma cleanly without turning soggy.'
         ],
         inlineAffiliate: {
           anchorText: 'heavy-duty non-stick round cake tin',
@@ -216,43 +220,60 @@ const SEED_BLOG_POSTS: BlogPost[] = [
         }
       },
       {
-        heading: '3. How to Store Your Rum Cake in Hyderabad & Across India',
+        heading: '3. How to Mature & Store Your Rum Cake in Hyderabad’s Climate',
         paragraphs: [
-          'Once baked and cooled on a stainless steel wire rack, wrap your cake snugly in baking parchment and seal it inside an airtight food-grade container. Keep it away from direct afternoon sunlight; if room temperatures rise above 28°C, store the sealed box in the fridge and bring slices to room temperature 20 minutes before serving.'
+          'Once the cake has cooled completely to room temperature on a stainless steel wire rack, wrap it tightly in unbleached parchment paper followed by an outer layer of foil or cling wrap, and place it inside an airtight cake box. Wrapping prevents air circulation from drying out the edges while locking in the warm notes of cinnamon, nutmeg, and toasted walnuts.',
+          'In cooler December evenings in Hyderabad, a dark kitchen cupboard works well for 1 to 2 weeks of maturing. If daytime indoor temperatures rise above 27°C, place the sealed airtight container in the refrigerator and let individual slices rest at room temperature for 20 minutes before serving with afternoon coffee or dessert wine.'
         ],
         inlineAffiliate: {
           anchorText: 'airtight food-grade cake storage container',
           query: 'airtight cake storage container box'
         }
+      },
+      {
+        heading: '4. Serving & Slicing Tips for Clean, Crumb-Free Wedges',
+        paragraphs: [
+          'Because a 500g Rich Rum Cake is packed with whole walnuts and plump cherries, using a sharp serrated bread knife with a gentle sawing motion prevents pressing down on the fruit. Wipe the blade clean with a warm damp cloth between slices so every piece shows clean, jewel-toned cross-sections on your Christmas platter.'
+        ]
       }
     ],
     faqs: [
       {
         question: 'How long does a Christmas Rich Rum Cake stay fresh?',
         answer:
-          'When kept wrapped in an airtight container in a cool spot or refrigerator, a traditional rum cake stays moist and flavourful for 3 to 4 weeks.'
+          'When wrapped tightly in parchment and kept inside an airtight container in a cool cupboard or refrigerator, a traditional rum cake stays moist and flavourful for 3 to 4 weeks.'
       },
       {
-        question: 'Can BreadznBakez ship Christmas Rum Cake outside Hyderabad?',
+        question: 'Can BreadznBakez deliver Christmas Rum Cake across Hyderabad and other cities?',
         answer:
-          'Yes. Our 500g Rich Rum Cakes are sealed in food-grade packaging for pan-India courier delivery as well as same-day or scheduled delivery across Hyderabad.'
+          'Yes. Our 500g Rich Rum Cakes (₹675) are freshly baked in Hyderabad for same-day or scheduled local delivery as well as sealed pan-India courier shipping.'
+      },
+      {
+        question: 'Should I warm up rum cake before eating?',
+        answer:
+          'You can enjoy it at cool room temperature, or warm a slice for 8 to 10 seconds in the microwave to release the aroma of aged rum, dark sugar, and toasted walnuts.'
       }
     ],
     kitchenProducts: [
       {
         name: 'Digital Kitchen Weighing Scale (1g Precision)',
-        useCase: 'Essential for balancing fruit-to-batter ratios in rum cakes',
+        useCase: 'Balances fruit, spice, and flour ratios accurately in every batch',
         amazonQuery: 'digital kitchen weighing scale 1g'
       },
       {
         name: 'Heavy-Duty Round Baking Tin (7-inch)',
-        useCase: 'Distributes oven heat evenly for 500g Christmas cakes',
+        useCase: 'Provides steady, even heat for dense 500g Christmas cakes',
         amazonQuery: '7 inch round cake tin baking'
       },
       {
         name: 'Unbleached Baking Parchment Paper Roll',
-        useCase: 'Prevents sticking and protects caramelized fruit edges',
+        useCase: 'Lines tins and wraps cakes cleanly during maturing',
         amazonQuery: 'unbleached baking parchment paper roll'
+      },
+      {
+        name: 'Stainless Steel Wire Cooling Rack',
+        useCase: 'Allows airflow underneath warm cakes to prevent condensation',
+        amazonQuery: 'wire cooling rack for baking'
       }
     ],
     relatedSlugs: [
@@ -266,68 +287,88 @@ const SEED_BLOG_POSTS: BlogPost[] = [
     primaryKeyword: 'Christmas fruit cake gift box India',
     secondaryKeywords: [
       'festive fruit cake online Hyderabad',
-      'how to pack fruit cake for courier',
-      'Christmas hamper cake ideas'
+      'how to pack cake for courier shipping India',
+      'corporate Christmas cake hampers',
+      'spiced plum fruit cake 500g'
     ],
     title: 'Christmas Fruit Cake Gifting Guide: How We Pack & Ship Cakes Across India',
     metaDescription:
-      'Discover how traditional spiced Christmas fruit cakes are packed for corporate and family gifting in Hyderabad and pan-India courier transit.',
-    readTime: '3 min read',
+      'Learn why traditional spiced Christmas fruit cakes make the best holiday gifts and how 3-layer bakery packaging protects cakes during pan-India courier transit.',
+    readTime: '5 min read',
     publishedDate: 'December 2026',
     heroImage:
       'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Festive%20Christmas%20Fruit%20Cake%20in%20Gold%20Glow.png?updatedAt=1796466509696',
     directAnswer:
-      'Dense, spiced Christmas fruit cakes are ideal for festive gifting and courier shipping across India because their low-moisture, fruit-rich crumb holds its structure during transit when double-wrapped in parchment and cushioned inside a sturdy corrugated bakery box.',
+      'Traditional spiced Christmas fruit cakes are the most reliable cakes for festive gifting and courier shipping across India because their dense, fruit-rich crumb contains no perishable dairy frosting and holds its shape in transit when sealed in greaseproof parchment and cushioned inside a corrugated bakery box.',
     sections: [
       {
-        heading: 'Why Traditional Fruit Cake Is Ideal for Holiday Gifting',
+        heading: '1. Why Spiced Christmas Fruit Cake Outperforms Cream Cakes for Gifting',
         paragraphs: [
-          'Unlike fragile whipped-cream sponges that require cold-chain transport, a classic 500g Festive Christmas Fruit Cake is sturdy, aromatic with cinnamon, nutmeg, and clove, and easy to slice for family gatherings or office hampers.'
+          'During December, families and offices in Hyderabad often send holiday treats to relatives, clients, and colleagues across Bengaluru, Mumbai, Chennai, Delhi, and Pune. Fresh cream and mousse cakes require refrigerated vans and spoil within hours in transit, whereas a classic 500g Festive Christmas Fruit Cake is naturally shelf-stable, travel-friendly, and stays delicious for weeks.',
+          'Each slice combines caramelized brown sugar, warm cinnamon, clove, and nutmeg with glazed cherries, raisins, and roasted nuts—making it an effortless tea-time centerpiece for hosts entertaining guests throughout Christmas and New Year week.'
         ]
       },
       {
-        heading: 'Three-Layer Packing Method for Transit Protection',
+        heading: '2. Our Three-Layer Courier Packing System for Zero Transit Damage',
         paragraphs: [
-          'To ensure every cake arrives intact from Hyderabad to Mumbai, Bengaluru, Delhi, or Chennai, we wrap the cooled cake in greaseproof parchment, seal it in a snug inner bakery box, and pad the outer shipping carton with bubble cushioning.'
+          'Shipping baked goods across state lines requires snug immobilization so the cake never shifts inside its box. First, the completely cooled cake is wrapped tightly in greaseproof parchment paper and sealed in a food-safe pouch to lock in moisture and aroma.',
+          'Second, the wrapped cake is seated inside a rigid 8x8-inch kraft bakery box sized specifically to match the 500g cake diameter so there is no side-to-side sliding. Third, the bakery box is cushioned inside an outer corrugated shipping carton with protective wrap and fragile handling labels.'
         ],
         inlineAffiliate: {
-          anchorText: 'sturdy kraft bakery gift boxes',
+          anchorText: 'sturdy 8x8 inch kraft bakery gift boxes',
           query: 'kraft bakery cake gift boxes 8x8'
         }
       },
       {
-        heading: 'Pairing Fruit Cake with Festive Hampers',
+        heading: '3. Building a Memorable Christmas Dessert Hamper',
         paragraphs: [
-          'For Christmas and New Year hampers, pair a 500g Festive Christmas Fruit Cake with a 5-piece box of dark chocolate rum balls and decorative ribbon tags for a ready-to-gift festive box.'
+          'If you are assembling custom Christmas hampers for friends or corporate teams, pair a 500g Festive Christmas Fruit Cake with a 5-piece box of dark chocolate rum balls, a jar of roasted spiced nuts, and a handwritten festive gift tag tied with gold or crimson satin ribbon.',
+          'Keeping each baked item individually wrapped inside the hamper ensures flavours stay distinct while giving the recipient an impressive unboxing experience.'
         ],
         inlineAffiliate: {
-          anchorText: 'Christmas satin ribbon & gift tags',
+          anchorText: 'Christmas satin ribbon and festive gift tags',
           query: 'christmas satin ribbon gift tags hamper'
         }
+      },
+      {
+        heading: '4. Recommended Ordering Timeline for Local & Outstation Deliveries',
+        paragraphs: [
+          'For local Hyderabad orders (dispatched via Porter, Rapido, or Swiggy Genie), placing your order 2 to 3 days ahead secures your preferred baking batch. For pan-India courier shipments, booking 6 to 8 days before Christmas Eve gives courier partners comfortable transit time.'
+        ]
       }
     ],
     faqs: [
       {
         question: 'What is the weight and price of BreadznBakez Festive Christmas Fruit Cake?',
         answer:
-          'Our Festive Christmas Fruit Cake is baked in a 500g size priced at ₹475, available for Hyderabad local delivery and pan-India courier.'
+          'Our Festive Christmas Fruit Cake is baked in a 500g size priced at ₹475, available for both Hyderabad local delivery and pan-India courier shipping.'
       },
       {
-        question: 'How early should I pre-order Christmas cakes for corporate or family gifting?',
+        question: 'Does the Festive Christmas Fruit Cake contain alcohol?',
         answer:
-          'Pre-ordering 3 to 5 days ahead for Hyderabad local delivery and 6 to 8 days ahead for outstation courier ensures timely festive arrival.'
+          'Our Festive Christmas Fruit Cake focuses on warm Christmas spices, glazed cherries, and roasted nuts, while our Rich Rum Cake (₹675) is matured with dark rum.'
+      },
+      {
+        question: 'How should recipients store a fruit cake received by courier?',
+        answer:
+          'Unpack the outer shipping carton, keep the cake wrapped inside its inner airtight box in a cool dry place or refrigerator, and slice as needed.'
       }
     ],
     kitchenProducts: [
       {
         name: '8x8 Inch Thick Kraft Bakery Cake Boxes',
-        useCase: 'Protects 500g cakes during gifting and courier transit',
+        useCase: 'Protects 500g cakes cleanly during gifting and courier transit',
         amazonQuery: '8x8 inch bakery cake box'
       },
       {
-        name: 'Whole Cinnamon, Cloves & Nutmeg Spice Set',
-        useCase: 'Freshly ground warm spices for Christmas fruit cakes',
+        name: 'Whole Cinnamon, Cloves & Nutmeg Spice Combo',
+        useCase: 'Freshly ground aromatic spices for authentic holiday fruit cake',
         amazonQuery: 'whole cinnamon nutmeg cloves spice combo'
+      },
+      {
+        name: 'Festive Satin Ribbon & Gift Tag Set',
+        useCase: 'Finishes cake boxes for corporate and family Christmas hampers',
+        amazonQuery: 'christmas satin ribbon gift tags'
       }
     ],
     relatedSlugs: [
@@ -340,24 +381,26 @@ const SEED_BLOG_POSTS: BlogPost[] = [
     cluster: 'Chocolate Rum Balls',
     primaryKeyword: 'Christmas rum balls recipe and tips',
     secondaryKeywords: [
-      'dark chocolate rum truffles Hyderabad',
-      'how to coat rum balls evenly',
-      'Christmas party dessert bites'
+      'chocolate rum truffles Hyderabad',
+      'how to roll rum balls without sticking',
+      'best coatings for chocolate rum balls',
+      'Christmas party finger desserts'
     ],
     title: 'Christmas Rum Balls Guide: Achieving Fudgy Dark Chocolate Truffles Every Time',
     metaDescription:
-      'Master the texture of dark chocolate Christmas rum balls—from chilling times to rolling in cocoa powder, chocolate sprinkles, and chopped walnuts.',
-    readTime: '4 min read',
+      'Step-by-step guide to making and storing dark chocolate Christmas rum balls—covering ganache ratios, chilling times, and cocoa, sprinkle, and walnut coatings.',
+    readTime: '5 min read',
     publishedDate: 'December 2026',
     heroImage:
       'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Christmas%20Rum%20Balls%20Dessert%20Display.png?updatedAt=1796466509321',
     directAnswer:
-      'The key to smooth, fudgy Christmas rum balls is blending finely crumbed sponge cake with melted dark couverture or compound chocolate and aged rum, chilling the mixture for at least 40 minutes until firm, and rolling immediately in cocoa powder, chocolate vermicelli, or toasted walnuts.',
+      'To make fudgy, restaurant-quality Christmas rum balls that hold a round shape, blend finely crumbed sponge cake with melted dark chocolate and aged rum, chill the truffle mixture for 40 to 45 minutes until firm, and roll immediately in unsweetened cocoa powder, chocolate vermicelli, or toasted walnuts.',
     sections: [
       {
-        heading: 'Balancing Dark Chocolate, Cake Crumb & Aged Rum',
+        heading: '1. Getting the Chocolate-to-Crumb Ratio Right',
         paragraphs: [
-          'Too much liquid makes truffles sticky and hard to shape, while too little makes them crumbly. Using a finely textured vanilla or chocolate sponge base bound with melted dark chocolate gives each truffle a smooth, melt-in-the-mouth bite.'
+          'The most common mistake when making chocolate rum balls at home is adding too much liquid or binding with thin sugar syrup, which leaves the truffles sticky and prone to flattening on the plate. Using finely crumbed vanilla or chocolate sponge bound with warm melted dark chocolate creates a smooth truffle ganache core that sets firm when chilled yet melts effortlessly on the palate.',
+          'Choose a good-quality dark baking chocolate (55% to 70% cocoa) so the deep cocoa notes balance the sweetness of the sponge crumb and the warmth of aged rum.'
         ],
         inlineAffiliate: {
           anchorText: 'dark couverture baking chocolate slab',
@@ -365,52 +408,68 @@ const SEED_BLOG_POSTS: BlogPost[] = [
         }
       },
       {
-        heading: 'Three Classic Festive Coatings',
+        heading: '2. Why Chilling Before Rolling Is Essential',
         paragraphs: [
-          'For visual variety on a Christmas dessert platter, divide chilled truffles into three batches: dust one batch in unsweetened Dutch-processed cocoa powder, roll the second in dark chocolate vermicelli sprinkles, and press finely chopped roasted walnuts onto the third.'
+          'Right after folding melted chocolate, cake crumbs, crushed walnuts, and rum together in a mixing bowl, the mixture will feel soft and glossy. Cover the bowl and refrigerate for 40 to 45 minutes until firm to the touch.',
+          'Scoop uniform portions with a small spoon or melon baller, roll quickly between cool palms, and drop each sphere straight into your coating bowl while the surface is slightly tacky so the topping adheres evenly.'
         ],
         inlineAffiliate: {
-          anchorText: 'unsweetened Dutch cocoa powder & chocolate sprinkles',
+          anchorText: 'silicone spatula and mixing bowl set',
+          query: 'silicone spatula mixing bowl set baking'
+        }
+      },
+      {
+        heading: '3. Three Classic Holiday Coatings for a Platter Assortment',
+        paragraphs: [
+          'Rolling every truffle in a single topping looks uniform, but offering three complementary finishes turns a simple box into a bakery-style assortment: unsweetened Dutch-processed cocoa powder for a bittersweet velvet finish, dark chocolate vermicelli sprinkles for crunch, and finely chopped roasted walnuts for nutty texture.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'Dutch-processed cocoa powder and chocolate sprinkles',
           query: 'dutch processed cocoa powder chocolate sprinkles'
         }
       },
       {
-        heading: 'Serving & Cupcake Liner Presentation',
+        heading: '4. Plating & Box Storage Tips for Parties',
         paragraphs: [
-          'Place each finished truffle inside a mini brown fluted paper liner so guests can pick them up cleanly at parties and so pieces never stick together inside gift boxes.'
+          'Seat each finished rum ball in a mini brown fluted paper liner so guests can pick them up cleanly without chocolate smudges, and store the box in the refrigerator. Take the box out 10 minutes before serving so the dark chocolate center softens to a rich truffle consistency.'
         ],
         inlineAffiliate: {
-          anchorText: 'mini brown truffle paper liners',
+          anchorText: 'mini brown fluted truffle paper cups',
           query: 'mini brown truffle paper cups liners'
         }
       }
     ],
     faqs: [
       {
-        question: 'How many pieces come in a BreadznBakez Christmas Rum Balls pack?',
+        question: 'How many pieces come in a BreadznBakez Christmas Rum Balls box?',
         answer:
-          'Each pack includes 5 handcrafted dark chocolate & aged rum truffles for ₹200, freshly rolled to order.'
+          'Each pack contains 5 handcrafted dark chocolate & aged rum truffles for ₹200, freshly rolled and coated to order.'
       },
       {
-        question: 'Should chocolate rum balls be refrigerated?',
+        question: 'Can Christmas Rum Balls be sent by courier outside Hyderabad?',
         answer:
-          'Yes—keep them in an airtight box in the refrigerator and take them out 10 minutes before serving for a soft, fudgy texture.'
+          'Yes! Because they are dense dark chocolate truffles without whipped cream, our rum balls travel well in sealed boxes via courier across India.'
+      },
+      {
+        question: 'How long do chocolate rum balls last in the fridge?',
+        answer:
+          'Stored in an airtight container in the refrigerator, chocolate rum balls stay fresh and fudgy for up to 2 weeks.'
       }
     ],
     kitchenProducts: [
       {
         name: 'Dark Baking Chocolate Slab (55%–70% Cocoa)',
-        useCase: 'Creates a rich, glossy truffle base',
+        useCase: 'Forms a smooth, rich truffle binder without excess sweetness',
         amazonQuery: 'dark baking chocolate 55 percent'
       },
       {
-        name: 'Silicone Mixing Spatula & Bowl Set',
-        useCase: 'Folds melted chocolate and cake crumbs cleanly',
-        amazonQuery: 'silicone spatula mixing bowl set baking'
+        name: 'Dutch-Processed Unsweetened Cocoa Powder',
+        useCase: 'Gives truffles a deep, dark velvet outer dusting',
+        amazonQuery: 'dutch processed cocoa powder baking'
       },
       {
-        name: 'Mini Fluted Truffle Paper Cups (100 Pack)',
-        useCase: 'Clean party presentation and box packing',
+        name: 'Mini Fluted Brown Truffle Paper Liners',
+        useCase: 'Keeps truffles separated in gift boxes and party platters',
         amazonQuery: 'mini truffle paper liners brown'
       }
     ],
@@ -424,44 +483,54 @@ const SEED_BLOG_POSTS: BlogPost[] = [
     cluster: 'Vanilla Sponge & Home Baking',
     primaryKeyword: 'soft vanilla sponge cake tips',
     secondaryKeywords: [
-      'plain sponge cake 500g Hyderabad',
-      'why does sponge cake sink in middle',
-      'tea time vanilla sponge cake'
+      'plain vanilla sponge cake 500g Hyderabad',
+      'why does sponge cake sink in the middle',
+      'tea time sponge cake recipe tips',
+      'how to bake fluffy sponge cake in OTG'
     ],
     title: '5 Secrets to Baking a Light, Fluffy Vanilla Sponge Cake Without Sinking',
     metaDescription:
-      'Bake a tall, golden vanilla sponge cake every time with room-temperature ingredients, gentle folding, and accurate oven temperature control.',
-    readTime: '3 min read',
+      'Discover 5 proven bakery techniques to bake a tall, golden 500g plain vanilla sponge cake with an even crumb and zero center sinking.',
+    readTime: '5 min read',
     publishedDate: 'December 2026',
     heroImage:
       'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rustic%20Plain%20Sponge%20Cake%20Advertisement.png?updatedAt=1796466509329',
     directAnswer:
-      'A plain vanilla sponge cake rises evenly and stays fluffy when you whip room-temperature eggs and sugar until pale and ribbon-like, sift dry flour in two stages, fold gently with a silicone spatula to keep air bubbles intact, and avoid opening the oven door during the first 25 minutes.',
+      'A plain vanilla sponge cake rises evenly and stays soft without sinking when you whip room-temperature eggs and sugar until pale and thick, sift flour twice, fold dry ingredients gently by hand with a silicone spatula, and keep the oven door closed for the first 25 minutes of baking.',
     sections: [
       {
-        heading: '1. Start with Room-Temperature Eggs & Pure Vanilla',
+        heading: '1. Whip Room-Temperature Eggs & Sugar to Full Ribbon Stage',
         paragraphs: [
-          'Cold eggs trap far less air than room-temperature eggs. Whipping eggs and fine sugar with a reliable electric hand mixer builds the microscopic air pockets that give a 500g plain sponge cake its signature light crumb.'
+          'A classic vanilla sponge relies heavily on mechanical aeration—the tiny air bubbles whipped into eggs and sugar before flour ever enters the bowl. Cold eggs straight from the fridge resist whipping and produce a heavier, denser crumb.',
+          'Bring eggs to room temperature for 30 minutes, add pure vanilla extract and fine sugar, and beat with a 300W electric hand mixer until the mixture triples in volume and leaves a thick ribbon trail across the surface for 3 seconds when lifted.'
         ],
         inlineAffiliate: {
-          anchorText: '300W electric hand mixer for baking',
+          anchorText: '300W electric hand mixer with stainless beaters',
           query: 'electric hand mixer baking 300w'
         }
       },
       {
-        heading: '2. Sift Flour & Fold Gently by Hand',
+        heading: '2. Double-Sift Flour & Fold Gently by Hand',
         paragraphs: [
-          'Sifting maida (all-purpose flour) with baking powder removes lumps and aerates the dry mix. Switch from the electric mixer to a wide silicone spatula when folding in flour so you do not deflate the batter.'
+          'Dumping all-purpose flour (maida) and baking powder directly into whipped eggs crushes the air pockets you just created. Sift the dry ingredients twice through a fine-mesh stainless steel sifter, add them in two gentle additions, and fold in a figure-eight motion with a wide silicone spatula.',
+          'Stop folding the very second no dry flour streaks remain—over-mixing develops gluten and makes a tea sponge chewy instead of tender.'
         ],
         inlineAffiliate: {
-          anchorText: 'fine mesh stainless steel flour sifter',
+          anchorText: 'fine-mesh stainless steel flour sifter',
           query: 'stainless steel flour sifter mesh'
         }
       },
       {
-        heading: '3. Verify True Oven Temperature with an Oven Thermometer',
+        heading: '3. Line the Base Only So the Sponge Can Climb the Tin',
         paragraphs: [
-          'Many home OTG and convection ovens run 15°C to 25°C hotter or cooler than their dial setting, which causes domes to crack or centers to sink. Hanging an inexpensive oven thermometer on the middle rack takes the guesswork out of baking.'
+          'Grease and line the bottom circle of your cake pan with parchment paper, but leave the vertical inner walls ungreased. Sponge batter needs slight grip against the metal sides to climb upward as it bakes; heavily greased walls can cause the cake to slide inward and dome unevenly as it cools.'
+        ]
+      },
+      {
+        heading: '4. Verify True Oven Heat & Never Peek Early',
+        paragraphs: [
+          'Many home OTG and convection ovens run 15°C to 25°C hotter or cooler than their printed dial. Hanging an analog stainless steel oven thermometer on the middle rack lets you preheat accurately so the crumb sets before the top browns.',
+          'Keep the oven door shut for the first 25 minutes—a sudden rush of cool kitchen air collapses delicate air cells before the cake structure sets, which is the number-one cause of a sunken center.'
         ],
         inlineAffiliate: {
           anchorText: 'hanging stainless steel oven thermometer',
@@ -471,20 +540,30 @@ const SEED_BLOG_POSTS: BlogPost[] = [
     ],
     faqs: [
       {
-        question: 'Can I order a fresh Plain Vanilla Sponge Cake for custom icing at home?',
+        question: 'Can I order a fresh Plain Vanilla Sponge Cake from BreadznBakez?',
         answer:
-          'Yes! Our 500g Plain Vanilla Sponge Cake (₹300) is baked fresh to order—ideal for evening tea or decorating at home with whipped cream or berries.'
+          'Yes! Our 500g Plain Vanilla Sponge Cake (₹300) is baked fresh to order in Hyderabad—enjoy it warm with evening tea or frost it at home with whipped cream and fresh berries.'
+      },
+      {
+        question: 'How do I keep a plain sponge cake soft the next day?',
+        answer:
+          'Wrap the cooled sponge tightly in cling wrap or store it inside an airtight cake dome at room temperature so moisture stays sealed inside the crumb.'
       }
     ],
     kitchenProducts: [
       {
         name: 'Electric Hand Mixer with Stainless Beaters',
-        useCase: 'Whips eggs and sugar to full ribbon volume',
+        useCase: 'Whips eggs and sugar rapidly to full ribbon volume',
         amazonQuery: 'electric hand mixer baking'
       },
       {
-        name: 'Stainless Steel Oven Thermometer',
-        useCase: 'Prevents under-baked centers and over-browned tops',
+        name: 'Fine-Mesh Stainless Steel Flour Sifter',
+        useCase: 'Aerates flour and baking powder for a lump-free crumb',
+        amazonQuery: 'stainless steel flour sifter'
+      },
+      {
+        name: 'Analog Stainless Steel Oven Thermometer',
+        useCase: 'Shows exact rack temperature inside home OTG ovens',
         amazonQuery: 'oven thermometer analog'
       }
     ],
@@ -510,7 +589,7 @@ function mapSupabasePostToBlogPost(row: any): BlogPost {
     secondaryKeywords: Array.isArray(row.secondary_keywords) ? row.secondary_keywords : [],
     title: row.title,
     metaDescription: row.meta_description || row.direct_answer || '',
-    readTime: '4 min read',
+    readTime: '5 min read',
     publishedDate: row.published_at
       ? new Date(row.published_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
       : 'Weekly Guide',
@@ -546,12 +625,12 @@ function mapSupabasePostToBlogPost(row: any): BlogPost {
   };
 }
 
+// IMPORTANT: For sb_publishable_ keys, send ONLY the `apikey` header (never Authorization: Bearer)
 async function supabaseFetch(path: string, options: RequestInit = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
       'Content-Type': 'application/json',
       ...(options.headers || {})
     }
@@ -566,9 +645,8 @@ async function supabaseFetch(path: string, options: RequestInit = {}) {
 
 function mergeOrders(cloudList: OrderRecord[], cachedList: OrderRecord[]): OrderRecord[] {
   const map = new Map<string, OrderRecord>();
-  // Put cached first, then overwrite/merge with cloud so nothing disappears
   for (const item of [...cachedList, ...cloudList]) {
-    const key = item.id || `${item.order_code}-${item.created_at || ''}`;
+    const key = item.id || item.order_code;
     const existing = map.get(key);
     map.set(key, existing ? { ...existing, ...item } : item);
   }
@@ -661,6 +739,7 @@ export default function App() {
   });
   const [statusFilter, setStatusFilter] = useState<'All' | OrderStatus>('All');
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [cloudConnected, setCloudConnected] = useState<boolean>(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [waImportText, setWaImportText] = useState('');
@@ -677,7 +756,7 @@ export default function App() {
           setAutoPosts(rows.map(mapSupabasePostToBlogPost));
         }
       } catch {
-        // Ignore if weekly blog table isn't used yet
+        // Ignore if weekly blog table is empty
       }
     })();
     return () => {
@@ -735,14 +814,43 @@ export default function App() {
     try {
       const data = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
       const cloudList = Array.isArray(data) ? data : [];
-      const merged = mergeOrders(cloudList, cached);
-      setOrders(merged);
+
+      // Backfill any local-only cached orders that didn't have a cloud UUID yet
+      const cloudCodes = new Set(cloudList.map((o) => o.order_code));
+      const unsyncedLocal = cached.filter((o) => !o.id && o.order_code && !cloudCodes.has(o.order_code));
+
+      if (unsyncedLocal.length > 0) {
+        for (const localOrder of unsyncedLocal) {
+          const { id: _omit, ...payload } = localOrder;
+          try {
+            await supabaseFetch('breadznbakez_orders', {
+              method: 'POST',
+              headers: { Prefer: 'return=minimal' },
+              body: JSON.stringify(payload)
+            });
+          } catch {
+            // continue
+          }
+        }
+        const refreshed = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
+        const finalCloud = Array.isArray(refreshed) ? refreshed : cloudList;
+        setOrders(finalCloud);
+        localStorage.setItem('bnb_orders_cache', JSON.stringify(finalCloud));
+      } else {
+        const merged = mergeOrders(cloudList, cached);
+        setOrders(merged);
+        localStorage.setItem('bnb_orders_cache', JSON.stringify(merged));
+      }
+
+      setCloudConnected(true);
       setSyncNotice(null);
       setLastSyncedAt(new Date().toLocaleTimeString('en-IN'));
-      localStorage.setItem('bnb_orders_cache', JSON.stringify(merged));
-    } catch {
+    } catch (err: any) {
+      setCloudConnected(false);
       if (cached.length > 0) setOrders(cached);
-      setSyncNotice('Showing saved orders while reconnecting to cloud database.');
+      setSyncNotice(
+        `Cloud database connection issue: ${err?.message || 'Check Supabase table & policies'}.`
+      );
     } finally {
       if (!silent) setLoadingOrders(false);
     }
@@ -867,7 +975,7 @@ export default function App() {
         body: JSON.stringify(newOrder)
       });
     } catch {
-      // Cache locally so it still shows up
+      // Cache locally so it still shows up and auto-syncs later
     } finally {
       const existing = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
       localStorage.setItem('bnb_orders_cache', JSON.stringify([newOrder, ...existing]));
@@ -925,12 +1033,12 @@ export default function App() {
       });
       setWaImportText('');
       await loadCloudOrders(false);
-    } catch {
+    } catch (err: any) {
       const cached = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
       localStorage.setItem('bnb_orders_cache', JSON.stringify([importedOrder, ...cached]));
       setOrders((prev) => mergeOrders([importedOrder], prev));
       setWaImportText('');
-      setSyncNotice('Imported to local tracker; cloud sync will retry automatically.');
+      setSyncNotice(`Saved locally (${err?.message || 'cloud retry pending'}).`);
     } finally {
       setImportingWa(false);
     }
@@ -954,9 +1062,11 @@ export default function App() {
       setHighlightedOrderKey(null);
     }
 
-    if (!order.id) return;
+    const filterParam = order.id
+      ? `id=eq.${order.id}`
+      : `order_code=eq.${encodeURIComponent(order.order_code)}`;
     try {
-      await supabaseFetch(`breadznbakez_orders?id=eq.${order.id}`, {
+      await supabaseFetch(`breadznbakez_orders?${filterParam}`, {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({ status: newStatus })
@@ -977,9 +1087,11 @@ export default function App() {
     } catch {
       // ignore
     }
-    if (!order.id) return;
+    const filterParam = order.id
+      ? `id=eq.${order.id}`
+      : `order_code=eq.${encodeURIComponent(order.order_code)}`;
     try {
-      await supabaseFetch(`breadznbakez_orders?id=eq.${order.id}`, {
+      await supabaseFetch(`breadznbakez_orders?${filterParam}`, {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({ dispatch_notes: notes })
@@ -998,7 +1110,7 @@ export default function App() {
   const visibleOrders =
     statusFilter === 'All' ? orders : orders.filter((o) => o.status === statusFilter);
 
-  const receivedCount = orders.filter((o) => o.status === 'Received' || o.status === 'Pending' as any).length;
+  const receivedCount = orders.filter((o) => o.status === 'Received' || (o.status as string) === 'Pending').length;
   const packedCount = orders.filter((o) => o.status === 'Packed').length;
   const dispatchedCount = orders.filter((o) => o.status === 'Dispatched').length;
 
@@ -1199,7 +1311,7 @@ export default function App() {
         </main>
       )}
 
-      {/* BLOG VIEW: CLICKABLE FULL ARTICLES + WEEKLY AUTO-POST SUPPORT + SEO SLUGS + AMAZON LINKS */}
+      {/* BLOG VIEW: CLICKABLE FULL 600-800 WORD ARTICLES + KEYWORD CLUSTERS + AMAZON AFFILIATE LINKS */}
       {activeTab === 'blog' && (
         <main className="mx-auto max-w-5xl px-4 py-10">
           {!activePost ? (
@@ -1212,7 +1324,7 @@ export default function App() {
                   Festive Baking Guides, Storage Tips &amp; Kitchen Tools
                 </h1>
                 <p className="mt-2 max-w-3xl text-sm text-amber-100/75 leading-relaxed">
-                  New SEO-indexed guides publish every week with clean slugs, structured answers for search and AI crawlers, and Amazon links to the baking tools we recommend.
+                  In-depth 600–800 word guides organized by topic clusters for organic search—covering Christmas rum cake maturing, pan-India fruit cake packing, dark chocolate rum truffles, and sponge cake baking essentials.
                 </p>
 
                 <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -1509,7 +1621,7 @@ export default function App() {
         </main>
       )}
 
-      {/* ADMIN ORDER TRACKER (ALL PAST & PRESENT ORDERS + RECEIVED -> PACKED -> DISPATCHED + WHATSAPP SHARE) */}
+      {/* ADMIN ORDER TRACKER (PIN 1987 + ALL PAST & PRESENT ORDERS + RECEIVED -> PACKED -> DISPATCHED) */}
       {activeTab === 'admin' && (
         <main className="mx-auto max-w-5xl px-4 py-10 space-y-8">
           {!adminUnlocked ? (
@@ -1548,9 +1660,16 @@ export default function App() {
             <>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="font-serif text-2xl sm:text-3xl font-bold text-amber-300">
-                    Admin Order Tracker (All Orders)
-                  </h1>
+                  <div className="flex items-center gap-2.5">
+                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-amber-300">
+                      Admin Order Tracker (All Orders)
+                    </h1>
+                    {cloudConnected && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                        <CheckCircle2 className="h-3 w-3" /> Cloud Synced
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-amber-100/70 mt-1">
                     Auto-refreshes every 3 minutes{lastSyncedAt ? ` • Last synced: ${lastSyncedAt}` : ''}
                   </p>
@@ -1633,7 +1752,7 @@ export default function App() {
               </div>
 
               {syncNotice && (
-                <div className="rounded-xl border border-amber-500/35 bg-amber-950/40 p-3.5 text-xs text-amber-200">
+                <div className="rounded-xl border border-red-500/40 bg-red-950/40 p-3.5 text-xs text-red-200">
                   {syncNotice}
                 </div>
               )}
@@ -1748,7 +1867,6 @@ export default function App() {
                             ))}
                         </div>
 
-                        {/* Optional Dispatch / Courier Note */}
                         {(order.status === 'Packed' ||
                           order.status === 'Dispatched' ||
                           order.dispatch_notes) && (
@@ -1763,7 +1881,6 @@ export default function App() {
                           </div>
                         )}
 
-                        {/* Share Order Status on WhatsApp */}
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-amber-500/15 pt-3">
                           <span className="text-xs text-amber-100/70">
                             Notify customer on WhatsApp with current status:
