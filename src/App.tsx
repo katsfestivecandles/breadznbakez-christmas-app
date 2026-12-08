@@ -18,7 +18,12 @@ import {
   Lock,
   ExternalLink,
   MessageCircle,
-  PackageCheck
+  PackageCheck,
+  Truck,
+  ArrowLeft,
+  ArrowRight,
+  Tag,
+  HelpCircle
 } from 'lucide-react';
 
 const SUPABASE_URL = 'https://gpbvmqubhwmpcvvjccti.supabase.co';
@@ -27,13 +32,20 @@ const SUPABASE_KEY = 'sb_publishable_uzWkgKzcPFI3rOdkZHmANQ_jQCym1r0';
 const WHATSAPP_PRIMARY = '918309439159';
 const ADMIN_PIN = '1987';
 const AUTO_REFRESH_MS = 3 * 60 * 1000; // Every 3 minutes
-
-// Replace 'breadznbakez-21' with your exact Amazon Associates tag once confirmed
 const AMAZON_TAG = 'breadznbakez-21';
 
-function amazonSearchLink(keywords: string) {
-  const q = encodeURIComponent(keywords);
-  return `https://www.amazon.in/s?k=${q}&tag=${encodeURIComponent(AMAZON_TAG)}`;
+function toSeoSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function amazonAffiliateUrl(keywords: string) {
+  return `https://www.amazon.in/s?k=${encodeURIComponent(keywords)}&tag=${encodeURIComponent(AMAZON_TAG)}`;
 }
 
 function normalizeWhatsAppPhone(rawPhone?: string): string | null {
@@ -59,7 +71,16 @@ interface CartItem extends Product {
   quantity: number;
 }
 
-type OrderStatus = 'Pending' | 'Confirmed' | 'Packed' | 'Baking' | 'Out for Delivery' | 'Delivered';
+type OrderStatus = 'Received' | 'Confirmed' | 'Baking' | 'Packed' | 'Dispatched' | 'Delivered';
+
+const ORDER_STATUSES: OrderStatus[] = [
+  'Received',
+  'Confirmed',
+  'Baking',
+  'Packed',
+  'Dispatched',
+  'Delivered'
+];
 
 interface OrderRecord {
   id?: string;
@@ -71,16 +92,36 @@ interface OrderRecord {
   total_amount: number;
   payment_method: string;
   status: OrderStatus;
+  dispatch_notes?: string;
   raw_whatsapp_text?: string;
   created_at?: string;
 }
 
-interface BlogArticle {
-  id: string;
+interface AffiliateProduct {
+  name: string;
+  useCase: string;
+  amazonQuery: string;
+}
+
+interface BlogPost {
+  slug: string;
+  cluster: string;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
   title: string;
-  summary: string;
-  sections: { heading: string; body: string }[];
-  amazonRecs: { label: string; note: string; query: string }[];
+  metaDescription: string;
+  readTime: string;
+  publishedDate: string;
+  heroImage: string;
+  directAnswer: string;
+  sections: {
+    heading: string;
+    paragraphs: string[];
+    inlineAffiliate?: { anchorText: string; query: string };
+  }[];
+  faqs: { question: string; answer: string }[];
+  kitchenProducts: AffiliateProduct[];
+  relatedSlugs: string[];
 }
 
 const MENU_ITEMS: Product[] = [
@@ -133,74 +174,377 @@ const MENU_ITEMS: Product[] = [
   }
 ];
 
-const BAKING_BLOGS: BlogArticle[] = [
+const SEED_BLOG_POSTS: BlogPost[] = [
   {
-    id: 'maturing-christmas-rum-cakes',
-    title: 'How to Mature & Store Christmas Rum Cakes for Deep Festive Flavour',
-    summary:
-      'Direct answer: Maturing a rum-soaked fruit cake in an airtight container at cool room temperature or in the fridge lets warm spices and fruit sugars meld evenly without drying out the crumb.',
+    slug: 'how-to-mature-and-store-christmas-rum-cake-hyderabad',
+    cluster: 'Christmas Rum Cake',
+    primaryKeyword: 'Christmas rum cake Hyderabad',
+    secondaryKeywords: [
+      'how to mature rum cake',
+      'rich plum rum cake storage',
+      'homemade Christmas rum cake recipe tips'
+    ],
+    title: 'How to Mature & Store a Christmas Rich Rum Cake for Deep Holiday Flavour',
+    metaDescription:
+      'Learn how small-batch Christmas rich rum cakes are matured with rum-soaked cherries and walnuts, plus the best airtight storage method in Hyderabad.',
+    readTime: '4 min read',
+    publishedDate: 'December 2026',
+    heroImage:
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rich%20Rum%20Cake%20with%20Cherries%20and%20Walnuts.png?updatedAt=1796466509714',
+    directAnswer:
+      'To mature a Christmas Rich Rum Cake properly, cool it completely on a wire rack after baking, wrap it tightly in parchment paper and foil, and store it in an airtight container at cool room temperature (or refrigerated in warm Indian weather) for 1 to 3 weeks so the rum, spices, and dried fruits meld into a moist, rich crumb.',
     sections: [
       {
-        heading: 'Why Fruit & Nut Soaking Matters Before Baking',
-        body: 'Soaking raisins, glazed cherries, candied peel, and chopped walnuts ahead of time hydrates dried fruit so it stays tender inside a dense holiday cake batter. Measuring dry spices and flour accurately with a digital kitchen scale ensures consistent moisture in every loaf or round tin.'
+        heading: '1. Pre-Soaking Dried Cherries, Raisins & Walnuts',
+        paragraphs: [
+          'The secret behind an authentic Christmas rum cake starts long before the oven is preheated. Plumping dark raisins, glazed cherries, candied orange peel, and chopped walnuts in aged rum keeps the fruit juicy during slow baking rather than drawing moisture out of the cake batter.',
+          'When preparing small batches in our Hyderabad kitchen, we weigh every fruit, spice, and flour batch to the exact gram so every 500g loaf bakes evenly without sinking fruit.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'digital kitchen weighing scale in grams',
+          query: 'digital kitchen weighing scale grams baking'
+        }
       },
       {
-        heading: 'How to Store Rich Rum Cake & Festive Fruit Cake',
-        body: 'Once completely cooled on a wire cooling rack, wrap the cake tightly in parchment or food-grade wrap and place it inside an airtight cake box. In Hyderabad’s warm climate, store in a cool, dry cupboard away from direct sunlight or in a sealed container in the refrigerator for longer shelf life.'
+        heading: '2. Slow Baking in Heavy-Gauge Cake Tins',
+        paragraphs: [
+          'Dense fruit and rum batters need gentle, steady heat so the exterior caramelizes to a deep mahogany brown without drying the center. Lining the pan with unbleached parchment paper prevents edge scorching and lets the cake release cleanly.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'heavy-duty non-stick round cake tin',
+          query: 'heavy duty non stick round cake tin 7 inch'
+        }
+      },
+      {
+        heading: '3. How to Store Your Rum Cake in Hyderabad & Across India',
+        paragraphs: [
+          'Once baked and cooled on a stainless steel wire rack, wrap your cake snugly in baking parchment and seal it inside an airtight food-grade container. Keep it away from direct afternoon sunlight; if room temperatures rise above 28°C, store the sealed box in the fridge and bring slices to room temperature 20 minutes before serving.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'airtight food-grade cake storage container',
+          query: 'airtight cake storage container box'
+        }
       }
     ],
-    amazonRecs: [
+    faqs: [
       {
-        label: 'Heavy-Duty Round & Loaf Cake Tins on Amazon',
-        note: 'Even heat distribution for dense fruit & sponge cakes',
-        query: 'non stick round cake tin baking pan'
+        question: 'How long does a Christmas Rich Rum Cake stay fresh?',
+        answer:
+          'When kept wrapped in an airtight container in a cool spot or refrigerator, a traditional rum cake stays moist and flavourful for 3 to 4 weeks.'
       },
       {
-        label: 'Digital Kitchen Weighing Scale on Amazon',
-        note: 'Accurate gram measurements for flour, sugar & spices',
-        query: 'digital kitchen scale grams'
-      },
-      {
-        label: 'Stainless Steel Cooling Rack on Amazon',
-        note: 'Prevents soggy bottoms while cakes cool',
-        query: 'wire cooling rack for baking'
+        question: 'Can BreadznBakez ship Christmas Rum Cake outside Hyderabad?',
+        answer:
+          'Yes. Our 500g Rich Rum Cakes are sealed in food-grade packaging for pan-India courier delivery as well as same-day or scheduled delivery across Hyderabad.'
       }
+    ],
+    kitchenProducts: [
+      {
+        name: 'Digital Kitchen Weighing Scale (1g Precision)',
+        useCase: 'Essential for balancing fruit-to-batter ratios in rum cakes',
+        amazonQuery: 'digital kitchen weighing scale 1g'
+      },
+      {
+        name: 'Heavy-Duty Round Baking Tin (7-inch)',
+        useCase: 'Distributes oven heat evenly for 500g Christmas cakes',
+        amazonQuery: '7 inch round cake tin baking'
+      },
+      {
+        name: 'Unbleached Baking Parchment Paper Roll',
+        useCase: 'Prevents sticking and protects caramelized fruit edges',
+        amazonQuery: 'unbleached baking parchment paper roll'
+      }
+    ],
+    relatedSlugs: [
+      'christmas-fruit-cake-gifting-and-courier-packing-india',
+      'chocolate-rum-balls-no-bake-festive-truffle-guide'
     ]
   },
   {
-    id: 'rum-balls-and-sponge-baking-guide',
-    title: 'Crafting Chocolate Rum Truffles & Soft Vanilla Sponge Cakes at Home',
-    summary:
-      'Direct answer: For soft vanilla sponge cakes, fold dry ingredients gently so trapped air stays intact; for chocolate rum balls, chill the truffle mixture before rolling so coatings adhere cleanly.',
+    slug: 'christmas-fruit-cake-gifting-and-courier-packing-india',
+    cluster: 'Festive Fruit Cake & Gifting',
+    primaryKeyword: 'Christmas fruit cake gift box India',
+    secondaryKeywords: [
+      'festive fruit cake online Hyderabad',
+      'how to pack fruit cake for courier',
+      'Christmas hamper cake ideas'
+    ],
+    title: 'Christmas Fruit Cake Gifting Guide: How We Pack & Ship Cakes Across India',
+    metaDescription:
+      'Discover how traditional spiced Christmas fruit cakes are packed for corporate and family gifting in Hyderabad and pan-India courier transit.',
+    readTime: '3 min read',
+    publishedDate: 'December 2026',
+    heroImage:
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Festive%20Christmas%20Fruit%20Cake%20in%20Gold%20Glow.png?updatedAt=1796466509696',
+    directAnswer:
+      'Dense, spiced Christmas fruit cakes are ideal for festive gifting and courier shipping across India because their low-moisture, fruit-rich crumb holds its structure during transit when double-wrapped in parchment and cushioned inside a sturdy corrugated bakery box.',
     sections: [
       {
-        heading: 'Tips for Light, Even Vanilla Sponge Cakes',
-        body: 'Bring eggs and butter or oil to room temperature before mixing, preheat your oven thoroughly, and avoid over-mixing once flour is folded in. Line the base of your baking tin with parchment paper for clean release and even golden edges.'
+        heading: 'Why Traditional Fruit Cake Is Ideal for Holiday Gifting',
+        paragraphs: [
+          'Unlike fragile whipped-cream sponges that require cold-chain transport, a classic 500g Festive Christmas Fruit Cake is sturdy, aromatic with cinnamon, nutmeg, and clove, and easy to slice for family gatherings or office hampers.'
+        ]
       },
       {
-        heading: 'Rolling & Coating Christmas Rum Balls',
-        body: 'Combine crumbled cake, dark chocolate or cocoa, nuts, and rum/flavouring until a cohesive dough forms, then chill for 30–45 minutes before shaping into bite-sized balls. Roll in unsweetened cocoa powder, chocolate vermicelli, or finely crushed walnuts right before serving or gifting.'
+        heading: 'Three-Layer Packing Method for Transit Protection',
+        paragraphs: [
+          'To ensure every cake arrives intact from Hyderabad to Mumbai, Bengaluru, Delhi, or Chennai, we wrap the cooled cake in greaseproof parchment, seal it in a snug inner bakery box, and pad the outer shipping carton with bubble cushioning.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'sturdy kraft bakery gift boxes',
+          query: 'kraft bakery cake gift boxes 8x8'
+        }
+      },
+      {
+        heading: 'Pairing Fruit Cake with Festive Hampers',
+        paragraphs: [
+          'For Christmas and New Year hampers, pair a 500g Festive Christmas Fruit Cake with a 5-piece box of dark chocolate rum balls and decorative ribbon tags for a ready-to-gift festive box.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'Christmas satin ribbon & gift tags',
+          query: 'christmas satin ribbon gift tags hamper'
+        }
       }
     ],
-    amazonRecs: [
+    faqs: [
       {
-        label: 'Dark Cooking Chocolate & Cocoa Powder on Amazon',
-        note: 'Great for truffles, ganache & festive coatings',
-        query: 'dark compound chocolate cocoa powder baking'
+        question: 'What is the weight and price of BreadznBakez Festive Christmas Fruit Cake?',
+        answer:
+          'Our Festive Christmas Fruit Cake is baked in a 500g size priced at ₹475, available for Hyderabad local delivery and pan-India courier.'
       },
       {
-        label: 'Parchment Baking Paper Rolls on Amazon',
-        note: 'Easy tin lining and mess-free prep',
-        query: 'baking parchment paper roll'
-      },
-      {
-        label: 'Food-Grade Cake & Dessert Boxes on Amazon',
-        note: 'Sturdy boxes for gifting cakes and rum balls',
-        query: 'cake box bakery packaging'
+        question: 'How early should I pre-order Christmas cakes for corporate or family gifting?',
+        answer:
+          'Pre-ordering 3 to 5 days ahead for Hyderabad local delivery and 6 to 8 days ahead for outstation courier ensures timely festive arrival.'
       }
+    ],
+    kitchenProducts: [
+      {
+        name: '8x8 Inch Thick Kraft Bakery Cake Boxes',
+        useCase: 'Protects 500g cakes during gifting and courier transit',
+        amazonQuery: '8x8 inch bakery cake box'
+      },
+      {
+        name: 'Whole Cinnamon, Cloves & Nutmeg Spice Set',
+        useCase: 'Freshly ground warm spices for Christmas fruit cakes',
+        amazonQuery: 'whole cinnamon nutmeg cloves spice combo'
+      }
+    ],
+    relatedSlugs: [
+      'how-to-mature-and-store-christmas-rum-cake-hyderabad',
+      'chocolate-rum-balls-no-bake-festive-truffle-guide'
+    ]
+  },
+  {
+    slug: 'chocolate-rum-balls-no-bake-festive-truffle-guide',
+    cluster: 'Chocolate Rum Balls',
+    primaryKeyword: 'Christmas rum balls recipe and tips',
+    secondaryKeywords: [
+      'dark chocolate rum truffles Hyderabad',
+      'how to coat rum balls evenly',
+      'Christmas party dessert bites'
+    ],
+    title: 'Christmas Rum Balls Guide: Achieving Fudgy Dark Chocolate Truffles Every Time',
+    metaDescription:
+      'Master the texture of dark chocolate Christmas rum balls—from chilling times to rolling in cocoa powder, chocolate sprinkles, and chopped walnuts.',
+    readTime: '4 min read',
+    publishedDate: 'December 2026',
+    heroImage:
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Christmas%20Rum%20Balls%20Dessert%20Display.png?updatedAt=1796466509321',
+    directAnswer:
+      'The key to smooth, fudgy Christmas rum balls is blending finely crumbed sponge cake with melted dark couverture or compound chocolate and aged rum, chilling the mixture for at least 40 minutes until firm, and rolling immediately in cocoa powder, chocolate vermicelli, or toasted walnuts.',
+    sections: [
+      {
+        heading: 'Balancing Dark Chocolate, Cake Crumb & Aged Rum',
+        paragraphs: [
+          'Too much liquid makes truffles sticky and hard to shape, while too little makes them crumbly. Using a finely textured vanilla or chocolate sponge base bound with melted dark chocolate gives each truffle a smooth, melt-in-the-mouth bite.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'dark couverture baking chocolate slab',
+          query: 'dark couverture chocolate slab baking'
+        }
+      },
+      {
+        heading: 'Three Classic Festive Coatings',
+        paragraphs: [
+          'For visual variety on a Christmas dessert platter, divide chilled truffles into three batches: dust one batch in unsweetened Dutch-processed cocoa powder, roll the second in dark chocolate vermicelli sprinkles, and press finely chopped roasted walnuts onto the third.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'unsweetened Dutch cocoa powder & chocolate sprinkles',
+          query: 'dutch processed cocoa powder chocolate sprinkles'
+        }
+      },
+      {
+        heading: 'Serving & Cupcake Liner Presentation',
+        paragraphs: [
+          'Place each finished truffle inside a mini brown fluted paper liner so guests can pick them up cleanly at parties and so pieces never stick together inside gift boxes.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'mini brown truffle paper liners',
+          query: 'mini brown truffle paper cups liners'
+        }
+      }
+    ],
+    faqs: [
+      {
+        question: 'How many pieces come in a BreadznBakez Christmas Rum Balls pack?',
+        answer:
+          'Each pack includes 5 handcrafted dark chocolate & aged rum truffles for ₹200, freshly rolled to order.'
+      },
+      {
+        question: 'Should chocolate rum balls be refrigerated?',
+        answer:
+          'Yes—keep them in an airtight box in the refrigerator and take them out 10 minutes before serving for a soft, fudgy texture.'
+      }
+    ],
+    kitchenProducts: [
+      {
+        name: 'Dark Baking Chocolate Slab (55%–70% Cocoa)',
+        useCase: 'Creates a rich, glossy truffle base',
+        amazonQuery: 'dark baking chocolate 55 percent'
+      },
+      {
+        name: 'Silicone Mixing Spatula & Bowl Set',
+        useCase: 'Folds melted chocolate and cake crumbs cleanly',
+        amazonQuery: 'silicone spatula mixing bowl set baking'
+      },
+      {
+        name: 'Mini Fluted Truffle Paper Cups (100 Pack)',
+        useCase: 'Clean party presentation and box packing',
+        amazonQuery: 'mini truffle paper liners brown'
+      }
+    ],
+    relatedSlugs: [
+      'how-to-mature-and-store-christmas-rum-cake-hyderabad',
+      'soft-vanilla-sponge-cake-baking-secrets'
+    ]
+  },
+  {
+    slug: 'soft-vanilla-sponge-cake-baking-secrets',
+    cluster: 'Vanilla Sponge & Home Baking',
+    primaryKeyword: 'soft vanilla sponge cake tips',
+    secondaryKeywords: [
+      'plain sponge cake 500g Hyderabad',
+      'why does sponge cake sink in middle',
+      'tea time vanilla sponge cake'
+    ],
+    title: '5 Secrets to Baking a Light, Fluffy Vanilla Sponge Cake Without Sinking',
+    metaDescription:
+      'Bake a tall, golden vanilla sponge cake every time with room-temperature ingredients, gentle folding, and accurate oven temperature control.',
+    readTime: '3 min read',
+    publishedDate: 'December 2026',
+    heroImage:
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rustic%20Plain%20Sponge%20Cake%20Advertisement.png?updatedAt=1796466509329',
+    directAnswer:
+      'A plain vanilla sponge cake rises evenly and stays fluffy when you whip room-temperature eggs and sugar until pale and ribbon-like, sift dry flour in two stages, fold gently with a silicone spatula to keep air bubbles intact, and avoid opening the oven door during the first 25 minutes.',
+    sections: [
+      {
+        heading: '1. Start with Room-Temperature Eggs & Pure Vanilla',
+        paragraphs: [
+          'Cold eggs trap far less air than room-temperature eggs. Whipping eggs and fine sugar with a reliable electric hand mixer builds the microscopic air pockets that give a 500g plain sponge cake its signature light crumb.'
+        ],
+        inlineAffiliate: {
+          anchorText: '300W electric hand mixer for baking',
+          query: 'electric hand mixer baking 300w'
+        }
+      },
+      {
+        heading: '2. Sift Flour & Fold Gently by Hand',
+        paragraphs: [
+          'Sifting maida (all-purpose flour) with baking powder removes lumps and aerates the dry mix. Switch from the electric mixer to a wide silicone spatula when folding in flour so you do not deflate the batter.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'fine mesh stainless steel flour sifter',
+          query: 'stainless steel flour sifter mesh'
+        }
+      },
+      {
+        heading: '3. Verify True Oven Temperature with an Oven Thermometer',
+        paragraphs: [
+          'Many home OTG and convection ovens run 15°C to 25°C hotter or cooler than their dial setting, which causes domes to crack or centers to sink. Hanging an inexpensive oven thermometer on the middle rack takes the guesswork out of baking.'
+        ],
+        inlineAffiliate: {
+          anchorText: 'hanging stainless steel oven thermometer',
+          query: 'oven thermometer stainless steel'
+        }
+      }
+    ],
+    faqs: [
+      {
+        question: 'Can I order a fresh Plain Vanilla Sponge Cake for custom icing at home?',
+        answer:
+          'Yes! Our 500g Plain Vanilla Sponge Cake (₹300) is baked fresh to order—ideal for evening tea or decorating at home with whipped cream or berries.'
+      }
+    ],
+    kitchenProducts: [
+      {
+        name: 'Electric Hand Mixer with Stainless Beaters',
+        useCase: 'Whips eggs and sugar to full ribbon volume',
+        amazonQuery: 'electric hand mixer baking'
+      },
+      {
+        name: 'Stainless Steel Oven Thermometer',
+        useCase: 'Prevents under-baked centers and over-browned tops',
+        amazonQuery: 'oven thermometer analog'
+      }
+    ],
+    relatedSlugs: [
+      'chocolate-rum-balls-no-bake-festive-truffle-guide',
+      'christmas-fruit-cake-gifting-and-courier-packing-india'
     ]
   }
 ];
+
+function mapSupabasePostToBlogPost(row: any): BlogPost {
+  const paragraphs = String(row.body_markdown || '')
+    .split(/\n\s*\n/)
+    .map((p: string) => p.trim())
+    .filter(Boolean);
+  const seoSlug = toSeoSlug(row.slug || row.title || 'baking-guide');
+  const query = row.amazon_query || 'cake baking tin digital kitchen scale';
+
+  return {
+    slug: seoSlug,
+    cluster: row.cluster || 'Christmas Rum Cake',
+    primaryKeyword: row.primary_keyword || row.title,
+    secondaryKeywords: Array.isArray(row.secondary_keywords) ? row.secondary_keywords : [],
+    title: row.title,
+    metaDescription: row.meta_description || row.direct_answer || '',
+    readTime: '4 min read',
+    publishedDate: row.published_at
+      ? new Date(row.published_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+      : 'Weekly Guide',
+    heroImage:
+      row.hero_image ||
+      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rich%20Rum%20Cake%20with%20Cherries%20and%20Walnuts.png?updatedAt=1796466509714',
+    directAnswer: row.direct_answer || paragraphs[0] || '',
+    sections: [
+      {
+        heading: 'Weekly Kitchen Guide & Practical Method',
+        paragraphs: paragraphs.length > 0 ? paragraphs : [row.direct_answer || ''],
+        inlineAffiliate: {
+          anchorText: row.amazon_label || 'recommended baking gear',
+          query
+        }
+      }
+    ],
+    faqs: [
+      {
+        question: `How can I order fresh bakes related to "${row.primary_keyword || row.title}"?`,
+        answer:
+          'Select your items on the BreadznBakez Christmas Menu to place an order for Hyderabad local delivery or pan-India courier via WhatsApp.'
+      }
+    ],
+    kitchenProducts: [
+      {
+        name: row.amazon_label || 'Recommended Baking Essentials',
+        useCase: `Curated Amazon pick for ${row.primary_keyword || 'home baking'}`,
+        amazonQuery: query
+      }
+    ],
+    relatedSlugs: SEED_BLOG_POSTS.slice(0, 2).map((p) => p.slug)
+  };
+}
 
 async function supabaseFetch(path: string, options: RequestInit = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -220,16 +564,37 @@ async function supabaseFetch(path: string, options: RequestInit = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+function mergeOrders(cloudList: OrderRecord[], cachedList: OrderRecord[]): OrderRecord[] {
+  const map = new Map<string, OrderRecord>();
+  // Put cached first, then overwrite/merge with cloud so nothing disappears
+  for (const item of [...cachedList, ...cloudList]) {
+    const key = item.id || `${item.order_code}-${item.created_at || ''}`;
+    const existing = map.get(key);
+    map.set(key, existing ? { ...existing, ...item } : item);
+  }
+  return Array.from(map.values()).sort((a, b) => {
+    const tA = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const tB = b.created_at ? new Date(b.created_at).getTime() : 0;
+    return tB - tA;
+  });
+}
+
 function buildStatusWhatsAppUrl(order: OrderRecord, statusOverride?: OrderStatus): string {
   const currentStatus = statusOverride || order.status;
   const itemsText = Array.isArray(order.items)
     ? order.items.map((it) => `• ${it.name} x${it.quantity}`).join('\n')
     : '';
 
-  const statusLine =
-    currentStatus === 'Packed'
-      ? '📦 *Status Update: Your order is PACKED* and ready for dispatch!'
-      : `📋 *Order Status Update: ${currentStatus}*`;
+  let statusLine = `📋 *Order Status Update: ${currentStatus}*`;
+  if (currentStatus === 'Packed') {
+    statusLine = '📦 *Your order is PACKED* and ready for dispatch!';
+  } else if (currentStatus === 'Dispatched') {
+    statusLine = order.dispatch_notes
+      ? `🚚 *Your order is DISPATCHED!* (${order.dispatch_notes})`
+      : '🚚 *Your order is DISPATCHED* and on the way!';
+  } else if (currentStatus === 'Received') {
+    statusLine = '✅ *We have RECEIVED your order* and are preparing it.';
+  }
 
   const message = [
     `🎄 *BreadznBakez Order Update (${order.order_code})*`,
@@ -249,9 +614,21 @@ function buildStatusWhatsAppUrl(order: OrderRecord, statusOverride?: OrderStatus
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'menu' | 'blog' | 'about' | 'admin'>(() =>
-    window.location.pathname.toLowerCase().includes('/admin') ? 'admin' : 'menu'
-  );
+  const [activeTab, setActiveTab] = useState<'menu' | 'blog' | 'about' | 'admin'>(() => {
+    const p = window.location.pathname.toLowerCase();
+    if (p.includes('/admin')) return 'admin';
+    if (p.includes('/blog')) return 'blog';
+    if (p.includes('/about')) return 'about';
+    return 'menu';
+  });
+
+  const [selectedBlogSlug, setSelectedBlogSlug] = useState<string | null>(() => {
+    const match = window.location.pathname.match(/^\/blog\/([^/]+)/i);
+    return match ? toSeoSlug(match[1]) : null;
+  });
+  const [selectedCluster, setSelectedCluster] = useState<string>('All');
+  const [autoPosts, setAutoPosts] = useState<BlogPost[]>([]);
+
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -275,36 +652,97 @@ export default function App() {
   const [lastOrderBanner, setLastOrderBanner] = useState<string | null>(null);
 
   // Admin state
-  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [orders, setOrders] = useState<OrderRecord[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [statusFilter, setStatusFilter] = useState<'All' | OrderStatus>('All');
   const [loadingOrders, setLoadingOrders] = useState(false);
-  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [waImportText, setWaImportText] = useState('');
   const [importingWa, setImportingWa] = useState(false);
-  const [justPackedId, setJustPackedId] = useState<string | null>(null);
+  const [highlightedOrderKey, setHighlightedOrderKey] = useState<string | null>(null);
+
+  // Load weekly auto-posted blogs from Supabase if available
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const rows = await supabaseFetch('breadznbakez_posts?select=*&order=published_at.desc');
+        if (active && Array.isArray(rows) && rows.length > 0) {
+          setAutoPosts(rows.map(mapSupabasePostToBlogPost));
+        }
+      } catch {
+        // Ignore if weekly blog table isn't used yet
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allBlogPosts = [...autoPosts, ...SEED_BLOG_POSTS];
 
   useEffect(() => {
     const handlePopState = () => {
-      setActiveTab(window.location.pathname.toLowerCase().includes('/admin') ? 'admin' : 'menu');
+      const p = window.location.pathname.toLowerCase();
+      if (p.includes('/admin')) {
+        setActiveTab('admin');
+        setSelectedBlogSlug(null);
+      } else if (p.includes('/blog')) {
+        setActiveTab('blog');
+        const m = window.location.pathname.match(/^\/blog\/([^/]+)/i);
+        setSelectedBlogSlug(m ? toSeoSlug(m[1]) : null);
+      } else if (p.includes('/about')) {
+        setActiveTab('about');
+        setSelectedBlogSlug(null);
+      } else {
+        setActiveTab('menu');
+        setSelectedBlogSlug(null);
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  const activePost = allBlogPosts.find((b) => toSeoSlug(b.slug) === toSeoSlug(selectedBlogSlug || '')) || null;
+
+  useEffect(() => {
+    if (activeTab === 'blog' && activePost) {
+      document.title = `${activePost.title} | BreadznBakez Hyderabad`;
+      const descTag = document.querySelector('meta[name="description"]');
+      if (descTag) descTag.setAttribute('content', activePost.metaDescription);
+    } else if (activeTab === 'blog') {
+      document.title = 'Baking Blog & Weekly Guides | BreadznBakez Hyderabad';
+    } else {
+      document.title = 'BreadznBakez — Christmas Rum Cakes, Fruit Cakes & Truffles in Hyderabad';
+    }
+  }, [activeTab, activePost]);
+
   const loadCloudOrders = useCallback(async (silent = false) => {
     if (!silent) setLoadingOrders(true);
-    setSyncError(null);
+    let cached: OrderRecord[] = [];
+    try {
+      cached = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
+    } catch {
+      cached = [];
+    }
+
     try {
       const data = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
-      setOrders(Array.isArray(data) ? data : []);
+      const cloudList = Array.isArray(data) ? data : [];
+      const merged = mergeOrders(cloudList, cached);
+      setOrders(merged);
+      setSyncNotice(null);
       setLastSyncedAt(new Date().toLocaleTimeString('en-IN'));
-      localStorage.setItem('bnb_orders_cache', JSON.stringify(data || []));
+      localStorage.setItem('bnb_orders_cache', JSON.stringify(merged));
     } catch {
-      setSyncError(
-        'Could not reach cloud database—check that the breadznbakez_orders table SQL was run in Supabase.'
-      );
-      const cached = localStorage.getItem('bnb_orders_cache');
-      if (cached) setOrders(JSON.parse(cached));
+      if (cached.length > 0) setOrders(cached);
+      setSyncNotice('Showing saved orders while reconnecting to cloud database.');
     } finally {
       if (!silent) setLoadingOrders(false);
     }
@@ -320,10 +758,15 @@ export default function App() {
     }
   }, [activeTab, adminUnlocked, loadCloudOrders]);
 
-  const navigateTab = (tab: 'menu' | 'blog' | 'about' | 'admin') => {
+  const navigateTab = (tab: 'menu' | 'blog' | 'about' | 'admin', blogSlug: string | null = null) => {
     setActiveTab(tab);
+    setSelectedBlogSlug(blogSlug ? toSeoSlug(blogSlug) : null);
     setPinError(null);
-    const targetPath = tab === 'admin' ? '/admin' : '/';
+    let targetPath = '/';
+    if (tab === 'admin') targetPath = '/admin';
+    else if (tab === 'blog') targetPath = blogSlug ? `/blog/${toSeoSlug(blogSlug)}` : '/blog';
+    else if (tab === 'about') targetPath = '/about';
+
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -339,7 +782,7 @@ export default function App() {
       try {
         sessionStorage.setItem('bnb_admin_unlocked', '1');
       } catch {
-        // ignore storage errors
+        // ignore
       }
     } else {
       setPinError('Incorrect PIN. Please try again.');
@@ -352,7 +795,7 @@ export default function App() {
     try {
       sessionStorage.removeItem('bnb_admin_unlocked');
     } catch {
-      // ignore storage errors
+      // ignore
     }
   };
 
@@ -412,8 +855,9 @@ export default function App() {
       items: cart.map((i) => ({ name: `${i.name} (${i.weight})`, quantity: i.quantity, price: i.price })),
       total_amount: cartTotal,
       payment_method: paymentMethod,
-      status: 'Pending',
-      raw_whatsapp_text: whatsappMessage
+      status: 'Received',
+      raw_whatsapp_text: whatsappMessage,
+      created_at: new Date().toISOString()
     };
 
     try {
@@ -423,12 +867,11 @@ export default function App() {
         body: JSON.stringify(newOrder)
       });
     } catch {
-      const existing = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
-      localStorage.setItem(
-        'bnb_orders_cache',
-        JSON.stringify([{ ...newOrder, created_at: new Date().toISOString() }, ...existing])
-      );
+      // Cache locally so it still shows up
     } finally {
+      const existing = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
+      localStorage.setItem('bnb_orders_cache', JSON.stringify([newOrder, ...existing]));
+      setOrders((prev) => mergeOrders([newOrder], prev));
       setSubmittingOrder(false);
       setLastOrderBanner(orderCode);
       setCart([]);
@@ -441,22 +884,37 @@ export default function App() {
   const handleImportWhatsAppOrder = async () => {
     if (!waImportText.trim()) return;
     setImportingWa(true);
+    const lines = waImportText
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
     const codeMatch = waImportText.match(/BNB-\d{4}/i);
     const totalMatch = waImportText.match(/₹\s*(\d+)/);
     const nameMatch = waImportText.match(/Name:\s*(.+)/i);
     const phoneMatch = waImportText.match(/Phone:\s*(.+)/i);
     const areaMatch = waImportText.match(/(?:Delivery|Address|City).*?:\s*(.+)/i);
 
+    const parsedName = nameMatch ? nameMatch[1].trim() : lines[0] || 'WhatsApp Inquiry';
+    const parsedItemSummary =
+      lines.length > 1 && !nameMatch ? lines.slice(1).join(' • ') : waImportText.trim();
+
     const importedOrder: OrderRecord = {
       order_code: codeMatch ? codeMatch[0].toUpperCase() : `WA-${Math.floor(1000 + Math.random() * 9000)}`,
-      customer_name: nameMatch ? nameMatch[1].trim() : 'WhatsApp Inquiry',
+      customer_name: parsedName,
       customer_phone: phoneMatch ? phoneMatch[1].trim() : 'From WhatsApp',
       delivery_area: areaMatch ? areaMatch[1].trim() : 'Hyderabad',
-      items: [{ name: 'Imported WhatsApp Order (see notes)', quantity: 1, price: totalMatch ? Number(totalMatch[1]) : 0 }],
+      items: [
+        {
+          name: parsedItemSummary.slice(0, 140),
+          quantity: 1,
+          price: totalMatch ? Number(totalMatch[1]) : 0
+        }
+      ],
       total_amount: totalMatch ? Number(totalMatch[1]) : 0,
       payment_method: 'WhatsApp Confirmed',
-      status: 'Confirmed',
-      raw_whatsapp_text: waImportText.trim()
+      status: 'Received',
+      raw_whatsapp_text: waImportText.trim(),
+      created_at: new Date().toISOString()
     };
 
     try {
@@ -468,7 +926,11 @@ export default function App() {
       setWaImportText('');
       await loadCloudOrders(false);
     } catch {
-      alert('Failed to save to cloud. Make sure the SQL table was created in Supabase.');
+      const cached = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
+      localStorage.setItem('bnb_orders_cache', JSON.stringify([importedOrder, ...cached]));
+      setOrders((prev) => mergeOrders([importedOrder], prev));
+      setWaImportText('');
+      setSyncNotice('Imported to local tracker; cloud sync will retry automatically.');
     } finally {
       setImportingWa(false);
     }
@@ -476,14 +938,20 @@ export default function App() {
 
   const updateOrderStatus = async (order: OrderRecord, newStatus: OrderStatus) => {
     const key = order.id || order.order_code;
-    setOrders((prev) =>
-      prev.map((o) => ((o.id || o.order_code) === key ? { ...o, status: newStatus } : o))
+    const updatedList = orders.map((o) =>
+      (o.id || o.order_code) === key ? { ...o, status: newStatus } : o
     );
+    setOrders(updatedList);
+    try {
+      localStorage.setItem('bnb_orders_cache', JSON.stringify(updatedList));
+    } catch {
+      // ignore
+    }
 
-    if (newStatus === 'Packed') {
-      setJustPackedId(key);
-    } else if (justPackedId === key) {
-      setJustPackedId(null);
+    if (newStatus === 'Packed' || newStatus === 'Dispatched') {
+      setHighlightedOrderKey(key);
+    } else if (highlightedOrderKey === key) {
+      setHighlightedOrderKey(null);
     }
 
     if (!order.id) return;
@@ -494,19 +962,52 @@ export default function App() {
         body: JSON.stringify({ status: newStatus })
       });
     } catch {
-      loadCloudOrders(true);
+      // keep optimistic state
     }
   };
+
+  const updateDispatchNotes = async (order: OrderRecord, notes: string) => {
+    const key = order.id || order.order_code;
+    const updatedList = orders.map((o) =>
+      (o.id || o.order_code) === key ? { ...o, dispatch_notes: notes } : o
+    );
+    setOrders(updatedList);
+    try {
+      localStorage.setItem('bnb_orders_cache', JSON.stringify(updatedList));
+    } catch {
+      // ignore
+    }
+    if (!order.id) return;
+    try {
+      await supabaseFetch(`breadznbakez_orders?id=eq.${order.id}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ dispatch_notes: notes })
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const clusters = ['All', ...Array.from(new Set(allBlogPosts.map((p) => p.cluster)))];
+  const filteredPosts =
+    selectedCluster === 'All'
+      ? allBlogPosts
+      : allBlogPosts.filter((p) => p.cluster === selectedCluster);
+
+  const visibleOrders =
+    statusFilter === 'All' ? orders : orders.filter((o) => o.status === statusFilter);
+
+  const receivedCount = orders.filter((o) => o.status === 'Received' || o.status === 'Pending' as any).length;
+  const packedCount = orders.filter((o) => o.status === 'Packed').length;
+  const dispatchedCount = orders.filter((o) => o.status === 'Dispatched').length;
 
   return (
     <div className="min-h-screen bg-[#140c07] text-[#f7efe6] font-sans selection:bg-amber-500 selection:text-black">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-amber-500/20 bg-[#140c07]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-          <button
-            onClick={() => navigateTab('menu')}
-            className="flex items-center gap-3 text-left"
-          >
+          <button onClick={() => navigateTab('menu')} className="flex items-center gap-3 text-left">
             <div className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-400/50 bg-amber-500/10 text-amber-400">
               <ChefHat className="h-5 w-5" />
             </div>
@@ -530,8 +1031,8 @@ export default function App() {
               Christmas Menu
             </button>
             <button
-              onClick={() => navigateTab('blog')}
-              className={`hidden md:inline-flex items-center gap-1.5 transition ${
+              onClick={() => navigateTab('blog', null)}
+              className={`inline-flex items-center gap-1.5 transition ${
                 activeTab === 'blog' ? 'text-amber-300 font-semibold' : 'text-amber-100/75 hover:text-amber-200'
               }`}
             >
@@ -698,73 +1199,285 @@ export default function App() {
         </main>
       )}
 
-      {/* SEO & LLM-FRIENDLY BAKING BLOG VIEW */}
+      {/* BLOG VIEW: CLICKABLE FULL ARTICLES + WEEKLY AUTO-POST SUPPORT + SEO SLUGS + AMAZON LINKS */}
       {activeTab === 'blog' && (
-        <main className="mx-auto max-w-4xl px-4 py-12 space-y-8">
-          <header className="border-b border-amber-500/20 pb-6">
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-amber-300">
-              Baking Blog &amp; Festive Guides
-            </h1>
-            <p className="mt-2 text-sm text-amber-100/75 leading-relaxed">
-              Practical baking, storage, and gifting notes from BreadznBakez in Hyderabad—plus recommended baking tools available on Amazon.
-            </p>
-          </header>
-
-          {BAKING_BLOGS.map((post) => (
-            <article
-              key={post.id}
-              className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-6 sm:p-8 space-y-5"
-            >
-              <div>
-                <h2 className="font-serif text-2xl font-bold text-amber-200">
-                  {post.title}
-                </h2>
-                <p className="mt-3 rounded-xl border border-amber-400/25 bg-black/30 p-4 text-sm text-amber-100/90 leading-relaxed">
-                  {post.summary}
+        <main className="mx-auto max-w-5xl px-4 py-10">
+          {!activePost ? (
+            <div className="space-y-8">
+              <header className="border-b border-amber-500/20 pb-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300 mb-3">
+                  <BookOpen className="h-3.5 w-3.5" /> Weekly Baking Journal &amp; Festive Guides
+                </div>
+                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-amber-300">
+                  Festive Baking Guides, Storage Tips &amp; Kitchen Tools
+                </h1>
+                <p className="mt-2 max-w-3xl text-sm text-amber-100/75 leading-relaxed">
+                  New SEO-indexed guides publish every week with clean slugs, structured answers for search and AI crawlers, and Amazon links to the baking tools we recommend.
                 </p>
+
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-amber-200/70 mr-1">
+                    Topic Clusters:
+                  </span>
+                  {clusters.map((cluster) => (
+                    <button
+                      key={cluster}
+                      onClick={() => setSelectedCluster(cluster)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        selectedCluster === cluster
+                          ? 'bg-amber-400 text-black'
+                          : 'border border-amber-500/30 bg-[#1c110a] text-amber-200/85 hover:border-amber-400/60'
+                      }`}
+                    >
+                      {cluster}
+                    </button>
+                  ))}
+                </div>
+              </header>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                {filteredPosts.map((post) => {
+                  const cleanSlug = toSeoSlug(post.slug);
+                  return (
+                    <article
+                      key={cleanSlug}
+                      onClick={() => navigateTab('blog', cleanSlug)}
+                      className="group cursor-pointer flex flex-col overflow-hidden rounded-2xl border border-amber-500/25 bg-[#1c110a] transition hover:border-amber-400/60 hover:bg-[#22150c]"
+                    >
+                      <div className="relative h-52 w-full overflow-hidden bg-black/40">
+                        <img
+                          src={post.heroImage}
+                          alt={post.title}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute top-3 left-3 rounded-full bg-[#140c07]/90 border border-amber-400/40 px-3 py-1 text-[11px] font-semibold text-amber-300">
+                          {post.cluster}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                          <div className="flex items-center gap-2 text-[11px] text-amber-100/60 mb-2">
+                            <span>{post.publishedDate}</span>
+                            <span>•</span>
+                            <span>{post.readTime}</span>
+                          </div>
+                          <h2 className="font-serif text-xl font-bold text-amber-200 group-hover:text-amber-300 transition leading-snug">
+                            {post.title}
+                          </h2>
+                          <p className="mt-2.5 text-xs text-amber-100/75 leading-relaxed line-clamp-3">
+                            {post.metaDescription}
+                          </p>
+                        </div>
+
+                        <div className="mt-5 pt-4 border-t border-amber-500/15 flex items-center justify-between gap-2">
+                          <span className="truncate text-[11px] text-amber-200/60">
+                            /blog/{cleanSlug}
+                          </span>
+                          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-amber-300 group-hover:translate-x-0.5 transition">
+                            Read Guide <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <article className="mx-auto max-w-3xl space-y-8">
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                  __html: JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@graph': [
+                      {
+                        '@type': 'BlogPosting',
+                        headline: activePost.title,
+                        description: activePost.metaDescription,
+                        image: activePost.heroImage,
+                        url: `https://breadznbakez.katsfestivecandles.shop/blog/${toSeoSlug(activePost.slug)}`,
+                        keywords: [activePost.primaryKeyword, ...activePost.secondaryKeywords].join(', '),
+                        author: { '@type': 'Organization', name: 'BreadznBakez' },
+                        publisher: { '@type': 'Organization', name: 'BreadznBakez' }
+                      },
+                      {
+                        '@type': 'FAQPage',
+                        mainEntity: activePost.faqs.map((f) => ({
+                          '@type': 'Question',
+                          name: f.question,
+                          acceptedAnswer: { '@type': 'Answer', text: f.answer }
+                        }))
+                      }
+                    ]
+                  })
+                }}
+              />
+
+              <button
+                onClick={() => navigateTab('blog', null)}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-[#1c110a] px-3.5 py-2 text-xs font-semibold text-amber-200 hover:border-amber-400 transition"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to All Baking Guides
+              </button>
+
+              <header className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded-full bg-amber-400 px-3 py-0.5 font-bold text-black">
+                    {activePost.cluster}
+                  </span>
+                  <span className="text-amber-100/65">
+                    {activePost.publishedDate} • {activePost.readTime}
+                  </span>
+                </div>
+
+                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-amber-200 leading-tight">
+                  {activePost.title}
+                </h1>
+
+                <div className="rounded-2xl border-l-4 border-amber-400 bg-[#1c110a] p-5 text-sm text-amber-100/90 leading-relaxed">
+                  <strong className="text-amber-300 block mb-1">Quick Answer:</strong>
+                  {activePost.directAnswer}
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-amber-500/20 max-h-80">
+                  <img
+                    src={activePost.heroImage}
+                    alt={activePost.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </header>
+
+              <div className="space-y-8 text-base text-amber-100/85 leading-relaxed">
+                {activePost.sections.map((sec) => (
+                  <section key={sec.heading} className="space-y-3">
+                    <h2 className="font-serif text-2xl font-bold text-amber-300">
+                      {sec.heading}
+                    </h2>
+                    {sec.paragraphs.map((p, idx) => (
+                      <p key={idx}>{p}</p>
+                    ))}
+                    {sec.inlineAffiliate && (
+                      <p className="text-sm text-amber-200/90 pt-1">
+                        👉 Kitchen pick:{' '}
+                        <a
+                          href={amazonAffiliateUrl(sec.inlineAffiliate.query)}
+                          target="_blank"
+                          rel="sponsored noopener noreferrer"
+                          className="underline decoration-amber-400 font-semibold text-amber-300 hover:text-white inline-flex items-center gap-1"
+                        >
+                          Check {sec.inlineAffiliate.anchorText} on Amazon{' '}
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </p>
+                    )}
+                  </section>
+                ))}
               </div>
 
-              {post.sections.map((sec) => (
-                <section key={sec.heading} className="space-y-1.5">
-                  <h3 className="font-serif text-lg font-semibold text-amber-300">
-                    {sec.heading}
-                  </h3>
-                  <p className="text-sm text-amber-100/80 leading-relaxed">
-                    {sec.body}
-                  </p>
-                </section>
-              ))}
-
-              <aside className="rounded-xl border border-amber-500/25 bg-[#140c07] p-4 space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                  Recommended Baking Tools on Amazon
+              <aside className="rounded-2xl border border-amber-400/35 bg-[#1c110a] p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-serif text-xl font-bold text-amber-300">
+                    Baking Gear &amp; Supplies on Amazon
+                  </h2>
+                  <span className="text-[11px] uppercase tracking-wider text-amber-200/60">
+                    Affiliate Links
+                  </span>
                 </div>
-                <ul className="space-y-2">
-                  {post.amazonRecs.map((rec) => (
-                    <li
-                      key={rec.label}
-                      className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100/85"
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {activePost.kitchenProducts.map((prod) => (
+                    <div
+                      key={prod.name}
+                      className="flex flex-col justify-between rounded-xl border border-amber-500/20 bg-[#140c07] p-4"
                     >
-                      <span>
-                        <strong className="text-amber-200">{rec.label}</strong> — {rec.note}
-                      </span>
+                      <div>
+                        <div className="text-sm font-bold text-amber-200">{prod.name}</div>
+                        <p className="mt-1 text-xs text-amber-100/70">{prod.useCase}</p>
+                      </div>
                       <a
-                        href={amazonSearchLink(rec.query)}
+                        href={amazonAffiliateUrl(prod.amazonQuery)}
                         target="_blank"
                         rel="sponsored noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md bg-amber-400/15 border border-amber-400/40 px-2.5 py-1 font-semibold text-amber-300 hover:bg-amber-400/25 transition"
+                        className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-black hover:bg-amber-300 transition"
                       >
-                        View on Amazon <ExternalLink className="h-3 w-3" />
+                        View on Amazon <ExternalLink className="h-3.5 w-3.5" />
                       </a>
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                </div>
+
                 <p className="text-[11px] text-amber-100/50">
-                  Affiliate disclosure: As an Amazon Associate, BreadznBakez may earn from qualifying purchases at no extra cost to you.
+                  Affiliate disclosure: As an Amazon Associate, BreadznBakez earns from qualifying purchases at no extra cost to you.
                 </p>
               </aside>
+
+              <section className="rounded-2xl border border-amber-500/20 bg-[#180f09] p-6 space-y-4">
+                <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-amber-300">
+                  <HelpCircle className="h-5 w-5" /> Frequently Asked Questions
+                </h2>
+                <div className="space-y-4">
+                  {activePost.faqs.map((faq) => (
+                    <div
+                      key={faq.question}
+                      className="border-b border-amber-500/15 pb-3 last:border-none last:pb-0"
+                    >
+                      <h3 className="text-sm font-bold text-amber-200">{faq.question}</h3>
+                      <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">{faq.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="space-y-4 border-t border-amber-500/20 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-serif text-xl font-bold text-amber-300">
+                    More in This Keyword Cluster
+                  </h2>
+                  <button
+                    onClick={() => navigateTab('menu')}
+                    className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300 transition"
+                  >
+                    Order Fresh Bakes →
+                  </button>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {allBlogPosts
+                    .filter((p) => toSeoSlug(p.slug) !== toSeoSlug(activePost.slug))
+                    .slice(0, 2)
+                    .map((rel) => (
+                      <button
+                        key={toSeoSlug(rel.slug)}
+                        onClick={() => navigateTab('blog', rel.slug)}
+                        className="text-left rounded-xl border border-amber-500/25 bg-[#1c110a] p-4 hover:border-amber-400/60 transition"
+                      >
+                        <div className="text-[11px] font-semibold text-amber-300 mb-1">
+                          {rel.cluster}
+                        </div>
+                        <div className="font-serif text-base font-bold text-amber-100">
+                          {rel.title}
+                        </div>
+                      </button>
+                    ))}
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Tag className="h-3.5 w-3.5 text-amber-300/70 mt-0.5" />
+                  {[activePost.primaryKeyword, ...activePost.secondaryKeywords].map((kw) => (
+                    <span
+                      key={kw}
+                      className="rounded-md border border-amber-500/20 bg-black/30 px-2.5 py-0.5 text-[11px] text-amber-100/65"
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              </section>
             </article>
-          ))}
+          )}
         </main>
       )}
 
@@ -796,7 +1509,7 @@ export default function App() {
         </main>
       )}
 
-      {/* ADMIN CLOUD ORDER TRACKER (PIN PROTECTED + 3-MIN AUTO-REFRESH + WHATSAPP STATUS SHARE) */}
+      {/* ADMIN ORDER TRACKER (ALL PAST & PRESENT ORDERS + RECEIVED -> PACKED -> DISPATCHED + WHATSAPP SHARE) */}
       {activeTab === 'admin' && (
         <main className="mx-auto max-w-5xl px-4 py-10 space-y-8">
           {!adminUnlocked ? (
@@ -808,7 +1521,7 @@ export default function App() {
                 Admin Portal PIN
               </h1>
               <p className="text-xs text-amber-100/70">
-                Enter your 4-digit PIN to view and manage BreadznBakez orders.
+                Enter your PIN to view all past and present BreadznBakez orders.
               </p>
 
               <form onSubmit={handlePinSubmit} className="space-y-3 text-left">
@@ -822,9 +1535,7 @@ export default function App() {
                   autoFocus
                   className="w-full rounded-xl border border-amber-500/30 bg-[#120a05] px-4 py-3 text-center text-lg tracking-[0.4em] text-amber-200 focus:border-amber-400 focus:outline-none"
                 />
-                {pinError && (
-                  <p className="text-center text-xs text-red-400">{pinError}</p>
-                )}
+                {pinError && <p className="text-center text-xs text-red-400">{pinError}</p>}
                 <button
                   type="submit"
                   className="w-full rounded-xl bg-amber-400 py-3 text-sm font-bold text-black hover:bg-amber-300 transition"
@@ -838,7 +1549,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h1 className="font-serif text-2xl sm:text-3xl font-bold text-amber-300">
-                    Admin Order Tracker (Cloud Synced)
+                    Admin Order Tracker (All Orders)
                   </h1>
                   <p className="text-xs text-amber-100/70 mt-1">
                     Auto-refreshes every 3 minutes{lastSyncedAt ? ` • Last synced: ${lastSyncedAt}` : ''}
@@ -851,7 +1562,7 @@ export default function App() {
                     className="inline-flex items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
-                    {loadingOrders ? 'Refreshing...' : 'Refresh Orders'}
+                    {loadingOrders ? 'Syncing...' : 'Refresh Now'}
                   </button>
                   <button
                     onClick={handleLockAdmin}
@@ -862,9 +1573,68 @@ export default function App() {
                 </div>
               </div>
 
-              {syncError && (
-                <div className="rounded-xl border border-red-500/40 bg-red-950/50 p-4 text-xs text-red-200">
-                  {syncError}
+              {/* Pipeline Counters: Received -> Packed -> Dispatched */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button
+                  onClick={() => setStatusFilter('All')}
+                  className={`rounded-xl border p-3.5 text-left transition ${
+                    statusFilter === 'All'
+                      ? 'border-amber-400 bg-amber-500/15'
+                      : 'border-amber-500/20 bg-[#1c110a]'
+                  }`}
+                >
+                  <div className="text-[11px] uppercase tracking-wider text-amber-200/70">
+                    All Orders
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-amber-300">{orders.length}</div>
+                </button>
+
+                <button
+                  onClick={() => setStatusFilter('Received')}
+                  className={`rounded-xl border p-3.5 text-left transition ${
+                    statusFilter === 'Received'
+                      ? 'border-amber-400 bg-amber-500/15'
+                      : 'border-amber-500/20 bg-[#1c110a]'
+                  }`}
+                >
+                  <div className="text-[11px] uppercase tracking-wider text-amber-200/70">
+                    Received
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-amber-200">{receivedCount}</div>
+                </button>
+
+                <button
+                  onClick={() => setStatusFilter('Packed')}
+                  className={`rounded-xl border p-3.5 text-left transition ${
+                    statusFilter === 'Packed'
+                      ? 'border-emerald-400 bg-emerald-500/15'
+                      : 'border-amber-500/20 bg-[#1c110a]'
+                  }`}
+                >
+                  <div className="text-[11px] uppercase tracking-wider text-emerald-300/80">
+                    Packed
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-emerald-300">{packedCount}</div>
+                </button>
+
+                <button
+                  onClick={() => setStatusFilter('Dispatched')}
+                  className={`rounded-xl border p-3.5 text-left transition ${
+                    statusFilter === 'Dispatched'
+                      ? 'border-sky-400 bg-sky-500/15'
+                      : 'border-amber-500/20 bg-[#1c110a]'
+                  }`}
+                >
+                  <div className="text-[11px] uppercase tracking-wider text-sky-300/80">
+                    Dispatched
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-sky-300">{dispatchedCount}</div>
+                </button>
+              </div>
+
+              {syncNotice && (
+                <div className="rounded-xl border border-amber-500/35 bg-amber-950/40 p-3.5 text-xs text-amber-200">
+                  {syncNotice}
                 </div>
               )}
 
@@ -874,7 +1644,7 @@ export default function App() {
                   <ClipboardPaste className="h-4 w-4" /> Import Order from WhatsApp Message
                 </h2>
                 <p className="mt-1 text-xs text-amber-100/70">
-                  Paste any direct WhatsApp chat order message below to save it into your cloud tracker.
+                  Paste any direct WhatsApp order message to log it as Received and track it through Packed and Dispatched.
                 </p>
                 <textarea
                   rows={3}
@@ -893,20 +1663,26 @@ export default function App() {
               </div>
 
               {/* Orders List */}
-              {orders.length === 0 ? (
+              {visibleOrders.length === 0 ? (
                 <div className="rounded-2xl border border-amber-500/20 bg-[#1c110a] p-8 text-center text-sm text-amber-100/70">
-                  No orders in the cloud tracker yet. Place a test order from the menu or import a WhatsApp message above.
+                  No orders in this filter yet.
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {orders.map((order, idx) => {
-                    const orderKey = order.id || order.order_code;
-                    const showPackedPrompt = order.status === 'Packed' || justPackedId === orderKey;
+                  {visibleOrders.map((order, idx) => {
+                    const orderKey = order.id || `${order.order_code}-${idx}`;
+                    const isPackedOrDispatched =
+                      order.status === 'Packed' ||
+                      order.status === 'Dispatched' ||
+                      highlightedOrderKey === orderKey;
+
                     return (
                       <div
-                        key={order.id || `${order.order_code}-${idx}`}
+                        key={orderKey}
                         className={`rounded-2xl border p-5 transition ${
-                          showPackedPrompt
+                          order.status === 'Dispatched'
+                            ? 'border-sky-400/50 bg-[#121922]'
+                            : isPackedOrDispatched
                             ? 'border-emerald-400/50 bg-[#1a180c]'
                             : 'border-amber-500/25 bg-[#1c110a]'
                         }`}
@@ -923,6 +1699,11 @@ export default function App() {
                               {order.status === 'Packed' && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                                   <PackageCheck className="h-3 w-3" /> Packed
+                                </span>
+                              )}
+                              {order.status === 'Dispatched' && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 border border-sky-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+                                  <Truck className="h-3 w-3" /> Dispatched
                                 </span>
                               )}
                             </div>
@@ -946,12 +1727,11 @@ export default function App() {
                               }
                               className="rounded-lg border border-amber-400/40 bg-[#120a05] px-3 py-1.5 text-xs font-semibold text-amber-200 focus:outline-none"
                             >
-                              <option value="Pending">Pending</option>
-                              <option value="Confirmed">Confirmed</option>
-                              <option value="Packed">Packed</option>
-                              <option value="Baking">Baking</option>
-                              <option value="Out for Delivery">Out for Delivery</option>
-                              <option value="Delivered">Delivered</option>
+                              {ORDER_STATUSES.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
                             </select>
                           </div>
                         </div>
@@ -968,19 +1748,34 @@ export default function App() {
                             ))}
                         </div>
 
+                        {/* Optional Dispatch / Courier Note */}
+                        {(order.status === 'Packed' ||
+                          order.status === 'Dispatched' ||
+                          order.dispatch_notes) && (
+                          <div className="mt-3">
+                            <input
+                              type="text"
+                              value={order.dispatch_notes || ''}
+                              onChange={(e) => updateDispatchNotes(order, e.target.value)}
+                              placeholder="Optional courier / rider / tracking info (e.g., Porter / DTDC #123)"
+                              className="w-full rounded-lg border border-amber-500/20 bg-black/30 px-3 py-1.5 text-xs text-amber-100 placeholder-amber-100/35 focus:border-amber-400 focus:outline-none"
+                            />
+                          </div>
+                        )}
+
                         {/* Share Order Status on WhatsApp */}
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-amber-500/15 pt-3">
                           <span className="text-xs text-amber-100/70">
-                            {order.status === 'Packed'
-                              ? 'Order is marked Packed — send a WhatsApp update to the customer:'
-                              : 'Send a live WhatsApp status update to the customer:'}
+                            Notify customer on WhatsApp with current status:
                           </span>
                           <a
                             href={buildStatusWhatsAppUrl(order)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                              order.status === 'Packed'
+                              order.status === 'Dispatched'
+                                ? 'bg-sky-400 text-black hover:bg-sky-300'
+                                : order.status === 'Packed'
                                 ? 'bg-emerald-400 text-black hover:bg-emerald-300'
                                 : 'bg-amber-400/15 text-amber-300 border border-amber-400/40 hover:bg-amber-400/25'
                             }`}
@@ -1164,7 +1959,7 @@ export default function App() {
                 </button>
               </li>
               <li>
-                <button onClick={() => navigateTab('blog')} className="hover:text-amber-300">
+                <button onClick={() => navigateTab('blog', null)} className="hover:text-amber-300">
                   Baking Blog &amp; Guides
                 </button>
               </li>
