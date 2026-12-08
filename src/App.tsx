@@ -1,29 +1,48 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShoppingBag,
   ShieldCheck,
   Phone,
-  Mail,
   MapPin,
   Clock,
-  CheckCircle2,
   Plus,
   Minus,
   Trash2,
-  ExternalLink,
   RefreshCw,
   Send,
   BookOpen,
   ChefHat,
   Sparkles,
   X,
-  ClipboardPaste
+  ClipboardPaste,
+  Lock,
+  ExternalLink,
+  MessageCircle,
+  PackageCheck
 } from 'lucide-react';
 
 const SUPABASE_URL = 'https://gpbvmqubhwmpcvvjccti.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uzWkgKzcPFI3rOdkZHmANQ_jQCym1r0';
 
 const WHATSAPP_PRIMARY = '918309439159';
+const ADMIN_PIN = '1987';
+const AUTO_REFRESH_MS = 3 * 60 * 1000; // Every 3 minutes
+
+// Replace 'breadznbakez-21' with your exact Amazon Associates tag once confirmed
+const AMAZON_TAG = 'breadznbakez-21';
+
+function amazonSearchLink(keywords: string) {
+  const q = encodeURIComponent(keywords);
+  return `https://www.amazon.in/s?k=${q}&tag=${encodeURIComponent(AMAZON_TAG)}`;
+}
+
+function normalizeWhatsAppPhone(rawPhone?: string): string | null {
+  if (!rawPhone) return null;
+  const digits = rawPhone.replace(/\D/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length >= 11 && digits.length <= 15) return digits;
+  return null;
+}
 
 interface Product {
   id: string;
@@ -40,6 +59,8 @@ interface CartItem extends Product {
   quantity: number;
 }
 
+type OrderStatus = 'Pending' | 'Confirmed' | 'Packed' | 'Baking' | 'Out for Delivery' | 'Delivered';
+
 interface OrderRecord {
   id?: string;
   order_code: string;
@@ -49,9 +70,17 @@ interface OrderRecord {
   items: { name: string; quantity: number; price: number }[];
   total_amount: number;
   payment_method: string;
-  status: 'Pending' | 'Confirmed' | 'Baking' | 'Out for Delivery' | 'Delivered';
+  status: OrderStatus;
   raw_whatsapp_text?: string;
   created_at?: string;
+}
+
+interface BlogArticle {
+  id: string;
+  title: string;
+  summary: string;
+  sections: { heading: string; body: string }[];
+  amazonRecs: { label: string; note: string; query: string }[];
 }
 
 const MENU_ITEMS: Product[] = [
@@ -92,18 +121,6 @@ const MENU_ITEMS: Product[] = [
       'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Christmas%20Rum%20Balls%20Dessert%20Display.png?updatedAt=1796466509321'
   },
   {
-    id: 'chicken-pop-balls-cutlets',
-    name: 'Chicken Pop Balls & Cutlets',
-    weight: 'Party Pack',
-    price: 250,
-    category: 'Truffles & Savouries',
-    badge: 'Fresh Savoury',
-    description:
-      'Crispy, golden-fried spiced chicken pop balls and handcrafted festive cutlets made fresh for gatherings.',
-    image:
-      'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Chicken%20Pop%20Balls%20&%20Cutlets.png?updatedAt=1796466509600'
-  },
-  {
     id: 'plain-sponge-cake',
     name: 'Plain Vanilla Sponge Cake',
     weight: '500g',
@@ -113,6 +130,75 @@ const MENU_ITEMS: Product[] = [
       'Soft, airy, freshly baked vanilla sponge cake—perfect for evening tea, gifting, or custom cream frosting.',
     image:
       'https://ik.imagekit.io/KatsFestiveCandles/Breads%20N%20Bakez%20/Rustic%20Plain%20Sponge%20Cake%20Advertisement.png?updatedAt=1796466509329'
+  }
+];
+
+const BAKING_BLOGS: BlogArticle[] = [
+  {
+    id: 'maturing-christmas-rum-cakes',
+    title: 'How to Mature & Store Christmas Rum Cakes for Deep Festive Flavour',
+    summary:
+      'Direct answer: Maturing a rum-soaked fruit cake in an airtight container at cool room temperature or in the fridge lets warm spices and fruit sugars meld evenly without drying out the crumb.',
+    sections: [
+      {
+        heading: 'Why Fruit & Nut Soaking Matters Before Baking',
+        body: 'Soaking raisins, glazed cherries, candied peel, and chopped walnuts ahead of time hydrates dried fruit so it stays tender inside a dense holiday cake batter. Measuring dry spices and flour accurately with a digital kitchen scale ensures consistent moisture in every loaf or round tin.'
+      },
+      {
+        heading: 'How to Store Rich Rum Cake & Festive Fruit Cake',
+        body: 'Once completely cooled on a wire cooling rack, wrap the cake tightly in parchment or food-grade wrap and place it inside an airtight cake box. In Hyderabad’s warm climate, store in a cool, dry cupboard away from direct sunlight or in a sealed container in the refrigerator for longer shelf life.'
+      }
+    ],
+    amazonRecs: [
+      {
+        label: 'Heavy-Duty Round & Loaf Cake Tins on Amazon',
+        note: 'Even heat distribution for dense fruit & sponge cakes',
+        query: 'non stick round cake tin baking pan'
+      },
+      {
+        label: 'Digital Kitchen Weighing Scale on Amazon',
+        note: 'Accurate gram measurements for flour, sugar & spices',
+        query: 'digital kitchen scale grams'
+      },
+      {
+        label: 'Stainless Steel Cooling Rack on Amazon',
+        note: 'Prevents soggy bottoms while cakes cool',
+        query: 'wire cooling rack for baking'
+      }
+    ]
+  },
+  {
+    id: 'rum-balls-and-sponge-baking-guide',
+    title: 'Crafting Chocolate Rum Truffles & Soft Vanilla Sponge Cakes at Home',
+    summary:
+      'Direct answer: For soft vanilla sponge cakes, fold dry ingredients gently so trapped air stays intact; for chocolate rum balls, chill the truffle mixture before rolling so coatings adhere cleanly.',
+    sections: [
+      {
+        heading: 'Tips for Light, Even Vanilla Sponge Cakes',
+        body: 'Bring eggs and butter or oil to room temperature before mixing, preheat your oven thoroughly, and avoid over-mixing once flour is folded in. Line the base of your baking tin with parchment paper for clean release and even golden edges.'
+      },
+      {
+        heading: 'Rolling & Coating Christmas Rum Balls',
+        body: 'Combine crumbled cake, dark chocolate or cocoa, nuts, and rum/flavouring until a cohesive dough forms, then chill for 30–45 minutes before shaping into bite-sized balls. Roll in unsweetened cocoa powder, chocolate vermicelli, or finely crushed walnuts right before serving or gifting.'
+      }
+    ],
+    amazonRecs: [
+      {
+        label: 'Dark Cooking Chocolate & Cocoa Powder on Amazon',
+        note: 'Great for truffles, ganache & festive coatings',
+        query: 'dark compound chocolate cocoa powder baking'
+      },
+      {
+        label: 'Parchment Baking Paper Rolls on Amazon',
+        note: 'Easy tin lining and mess-free prep',
+        query: 'baking parchment paper roll'
+      },
+      {
+        label: 'Food-Grade Cake & Dessert Boxes on Amazon',
+        note: 'Sturdy boxes for gifting cakes and rum balls',
+        query: 'cake box bakery packaging'
+      }
+    ]
   }
 ];
 
@@ -134,12 +220,51 @@ async function supabaseFetch(path: string, options: RequestInit = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+function buildStatusWhatsAppUrl(order: OrderRecord, statusOverride?: OrderStatus): string {
+  const currentStatus = statusOverride || order.status;
+  const itemsText = Array.isArray(order.items)
+    ? order.items.map((it) => `• ${it.name} x${it.quantity}`).join('\n')
+    : '';
+
+  const statusLine =
+    currentStatus === 'Packed'
+      ? '📦 *Status Update: Your order is PACKED* and ready for dispatch!'
+      : `📋 *Order Status Update: ${currentStatus}*`;
+
+  const message = [
+    `🎄 *BreadznBakez Order Update (${order.order_code})*`,
+    `Hi ${order.customer_name || 'there'},`,
+    statusLine,
+    itemsText ? `\n*Items:*\n${itemsText}` : '',
+    `\n*Total:* ₹${order.total_amount}`,
+    `*Delivery Area:* ${order.delivery_area || 'Hyderabad'}`,
+    `\nThank you for ordering from *BreadznBakez*!`
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const phone = normalizeWhatsAppPhone(order.customer_phone);
+  const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
+  return `${base}?text=${encodeURIComponent(message)}`;
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<'menu' | 'blog' | 'about' | 'admin'>(() =>
     window.location.pathname.toLowerCase().includes('/admin') ? 'admin' : 'menu'
   );
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+
+  // Admin PIN lock state
+  const [adminUnlocked, setAdminUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('bnb_admin_unlocked') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
 
   // Checkout fields
   const [customerName, setCustomerName] = useState('');
@@ -153,8 +278,10 @@ export default function App() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [waImportText, setWaImportText] = useState('');
   const [importingWa, setImportingWa] = useState(false);
+  const [justPackedId, setJustPackedId] = useState<string | null>(null);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -164,14 +291,38 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  useEffect(() => {
-    if (activeTab === 'admin') {
-      loadCloudOrders();
+  const loadCloudOrders = useCallback(async (silent = false) => {
+    if (!silent) setLoadingOrders(true);
+    setSyncError(null);
+    try {
+      const data = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
+      setOrders(Array.isArray(data) ? data : []);
+      setLastSyncedAt(new Date().toLocaleTimeString('en-IN'));
+      localStorage.setItem('bnb_orders_cache', JSON.stringify(data || []));
+    } catch {
+      setSyncError(
+        'Could not reach cloud database—check that the breadznbakez_orders table SQL was run in Supabase.'
+      );
+      const cached = localStorage.getItem('bnb_orders_cache');
+      if (cached) setOrders(JSON.parse(cached));
+    } finally {
+      if (!silent) setLoadingOrders(false);
     }
-  }, [activeTab]);
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'admin' && adminUnlocked) {
+      loadCloudOrders(false);
+      const intervalId = window.setInterval(() => {
+        loadCloudOrders(true);
+      }, AUTO_REFRESH_MS);
+      return () => window.clearInterval(intervalId);
+    }
+  }, [activeTab, adminUnlocked, loadCloudOrders]);
 
   const navigateTab = (tab: 'menu' | 'blog' | 'about' | 'admin') => {
     setActiveTab(tab);
+    setPinError(null);
     const targetPath = tab === 'admin' ? '/admin' : '/';
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
@@ -179,21 +330,29 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const loadCloudOrders = async () => {
-    setLoadingOrders(true);
-    setSyncError(null);
+  const handlePinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput.trim() === ADMIN_PIN) {
+      setAdminUnlocked(true);
+      setPinInput('');
+      setPinError(null);
+      try {
+        sessionStorage.setItem('bnb_admin_unlocked', '1');
+      } catch {
+        // ignore storage errors
+      }
+    } else {
+      setPinError('Incorrect PIN. Please try again.');
+    }
+  };
+
+  const handleLockAdmin = () => {
+    setAdminUnlocked(false);
+    setPinInput('');
     try {
-      const data = await supabaseFetch('breadznbakez_orders?select=*&order=created_at.desc');
-      setOrders(Array.isArray(data) ? data : []);
-      localStorage.setItem('bnb_orders_cache', JSON.stringify(data || []));
-    } catch (err: any) {
-      setSyncError(
-        'Could not reach cloud database—check that the breadznbakez_orders table SQL was run in Supabase.'
-      );
-      const cached = localStorage.getItem('bnb_orders_cache');
-      if (cached) setOrders(JSON.parse(cached));
-    } finally {
-      setLoadingOrders(false);
+      sessionStorage.removeItem('bnb_admin_unlocked');
+    } catch {
+      // ignore storage errors
     }
   };
 
@@ -263,8 +422,7 @@ export default function App() {
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify(newOrder)
       });
-    } catch (err) {
-      // Fallback cache even if offline
+    } catch {
       const existing = JSON.parse(localStorage.getItem('bnb_orders_cache') || '[]');
       localStorage.setItem(
         'bnb_orders_cache',
@@ -308,25 +466,35 @@ export default function App() {
         body: JSON.stringify(importedOrder)
       });
       setWaImportText('');
-      await loadCloudOrders();
-    } catch (err) {
+      await loadCloudOrders(false);
+    } catch {
       alert('Failed to save to cloud. Make sure the SQL table was created in Supabase.');
     } finally {
       setImportingWa(false);
     }
   };
 
-  const updateOrderStatus = async (orderId: string | undefined, newStatus: OrderRecord['status']) => {
-    if (!orderId) return;
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)));
+  const updateOrderStatus = async (order: OrderRecord, newStatus: OrderStatus) => {
+    const key = order.id || order.order_code;
+    setOrders((prev) =>
+      prev.map((o) => ((o.id || o.order_code) === key ? { ...o, status: newStatus } : o))
+    );
+
+    if (newStatus === 'Packed') {
+      setJustPackedId(key);
+    } else if (justPackedId === key) {
+      setJustPackedId(null);
+    }
+
+    if (!order.id) return;
     try {
-      await supabaseFetch(`breadznbakez_orders?id=eq.${orderId}`, {
+      await supabaseFetch(`breadznbakez_orders?id=eq.${order.id}`, {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({ status: newStatus })
       });
-    } catch (err) {
-      loadCloudOrders();
+    } catch {
+      loadCloudOrders(true);
     }
   };
 
@@ -416,13 +584,12 @@ export default function App() {
       {/* MAIN MENU VIEW */}
       {activeTab === 'menu' && (
         <main className="mx-auto max-w-6xl px-4 py-10">
-          {/* Hero */}
           <section className="mb-12 rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#23140b] via-[#1a0f08] to-[#120904] p-7 sm:p-10">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300 mb-4">
               <Sparkles className="h-3.5 w-3.5" /> Christmas &amp; Festive 2026 Pre-Orders Open
             </div>
             <h1 className="font-serif text-3xl sm:text-5xl font-bold text-amber-200 leading-tight max-w-2xl">
-              Small-Batch Christmas Rum Cakes, Truffles &amp; Party Bakes
+              Small-Batch Christmas Rum Cakes, Fruit Cakes &amp; Truffles
             </h1>
             <p className="mt-4 max-w-2xl text-sm sm:text-base text-amber-100/80 leading-relaxed">
               Handcrafted fresh in Hyderabad using aged rum, toasted walnuts, and festive spices. Same-day &amp; scheduled delivery across Hyderabad plus pan-India courier shipping for cakes and rum balls.
@@ -440,7 +607,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Menu Grid */}
           <section>
             <div className="mb-6 flex items-end justify-between">
               <div>
@@ -453,7 +619,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
               {MENU_ITEMS.map((item) => {
                 const inCart = cart.find((c) => c.id === item.id);
                 return (
@@ -532,26 +698,73 @@ export default function App() {
         </main>
       )}
 
-      {/* BAKING BLOG VIEW */}
+      {/* SEO & LLM-FRIENDLY BAKING BLOG VIEW */}
       {activeTab === 'blog' && (
-        <main className="mx-auto max-w-4xl px-4 py-12 space-y-6">
-          <h1 className="font-serif text-3xl font-bold text-amber-300">Baking Blog &amp; Festive Guides</h1>
-          <article className="rounded-2xl border border-amber-500/20 bg-[#1c110a] p-6">
-            <h2 className="font-serif text-xl font-bold text-amber-200">
-              How We Mature Our Christmas Rich Rum Cakes in Hyderabad
-            </h2>
+        <main className="mx-auto max-w-4xl px-4 py-12 space-y-8">
+          <header className="border-b border-amber-500/20 pb-6">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-amber-300">
+              Baking Blog &amp; Festive Guides
+            </h1>
             <p className="mt-2 text-sm text-amber-100/75 leading-relaxed">
-              Every 500g Rich Rum Cake begins with dried cherries, golden raisins, and nuts soaked in dark rum and warm Christmas spices before small-batch baking. Keep wrapped at cool room temperature for up to 3 weeks—the flavour deepens every day.
+              Practical baking, storage, and gifting notes from BreadznBakez in Hyderabad—plus recommended baking tools available on Amazon.
             </p>
-          </article>
-          <article className="rounded-2xl border border-amber-500/20 bg-[#1c110a] p-6">
-            <h2 className="font-serif text-xl font-bold text-amber-200">
-              Pan-India Courier Packing for Cakes &amp; Rum Balls
-            </h2>
-            <p className="mt-2 text-sm text-amber-100/75 leading-relaxed">
-              Our Rich Rum Cakes, Christmas Fruit Cakes, and Rum Balls travel safely across India in food-grade sealed boxes with cushioning. Savoury Chicken Pop Balls &amp; Cutlets are available exclusively for fresh Hyderabad local delivery.
-            </p>
-          </article>
+          </header>
+
+          {BAKING_BLOGS.map((post) => (
+            <article
+              key={post.id}
+              className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-6 sm:p-8 space-y-5"
+            >
+              <div>
+                <h2 className="font-serif text-2xl font-bold text-amber-200">
+                  {post.title}
+                </h2>
+                <p className="mt-3 rounded-xl border border-amber-400/25 bg-black/30 p-4 text-sm text-amber-100/90 leading-relaxed">
+                  {post.summary}
+                </p>
+              </div>
+
+              {post.sections.map((sec) => (
+                <section key={sec.heading} className="space-y-1.5">
+                  <h3 className="font-serif text-lg font-semibold text-amber-300">
+                    {sec.heading}
+                  </h3>
+                  <p className="text-sm text-amber-100/80 leading-relaxed">
+                    {sec.body}
+                  </p>
+                </section>
+              ))}
+
+              <aside className="rounded-xl border border-amber-500/25 bg-[#140c07] p-4 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  Recommended Baking Tools on Amazon
+                </div>
+                <ul className="space-y-2">
+                  {post.amazonRecs.map((rec) => (
+                    <li
+                      key={rec.label}
+                      className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100/85"
+                    >
+                      <span>
+                        <strong className="text-amber-200">{rec.label}</strong> — {rec.note}
+                      </span>
+                      <a
+                        href={amazonSearchLink(rec.query)}
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md bg-amber-400/15 border border-amber-400/40 px-2.5 py-1 font-semibold text-amber-300 hover:bg-amber-400/25 transition"
+                      >
+                        View on Amazon <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[11px] text-amber-100/50">
+                  Affiliate disclosure: As an Amazon Associate, BreadznBakez may earn from qualifying purchases at no extra cost to you.
+                </p>
+              </aside>
+            </article>
+          ))}
         </main>
       )}
 
@@ -561,7 +774,7 @@ export default function App() {
           <div className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-7 sm:p-10 space-y-5">
             <h1 className="font-serif text-3xl font-bold text-amber-300">About BreadznBakez</h1>
             <p className="text-sm text-amber-100/80 leading-relaxed">
-              BreadznBakez is a Hyderabad-based small-batch home bakery crafting traditional Christmas rum cakes, spiced fruit cakes, chocolate rum truffles, tea-time sponges, and festive savoury snacks to order.
+              BreadznBakez is a Hyderabad-based small-batch home bakery crafting traditional Christmas rum cakes, spiced fruit cakes, chocolate rum truffles, and vanilla sponge cakes to order.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 pt-2 text-sm text-amber-100/85">
               <div className="rounded-xl border border-amber-500/20 bg-black/25 p-4 space-y-2">
@@ -583,123 +796,205 @@ export default function App() {
         </main>
       )}
 
-      {/* ADMIN CLOUD ORDER TRACKER */}
+      {/* ADMIN CLOUD ORDER TRACKER (PIN PROTECTED + 3-MIN AUTO-REFRESH + WHATSAPP STATUS SHARE) */}
       {activeTab === 'admin' && (
         <main className="mx-auto max-w-5xl px-4 py-10 space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-amber-300">
-                Admin Order Tracker (Cloud Synced)
+          {!adminUnlocked ? (
+            <div className="mx-auto max-w-md rounded-2xl border border-amber-500/30 bg-[#1c110a] p-7 text-center space-y-4">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-300">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h1 className="font-serif text-2xl font-bold text-amber-300">
+                Admin Portal PIN
               </h1>
-              <p className="text-xs text-amber-100/70 mt-1">
-                Live orders from all customer devices synced via Supabase
+              <p className="text-xs text-amber-100/70">
+                Enter your 4-digit PIN to view and manage BreadznBakez orders.
               </p>
-            </div>
-            <button
-              onClick={loadCloudOrders}
-              disabled={loadingOrders}
-              className="inline-flex items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
-              {loadingOrders ? 'Refreshing...' : 'Refresh Orders'}
-            </button>
-          </div>
 
-          {syncError && (
-            <div className="rounded-xl border border-red-500/40 bg-red-950/50 p-4 text-xs text-red-200">
-              {syncError}
-            </div>
-          )}
-
-          {/* Import Order from WhatsApp Message */}
-          <div className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-6">
-            <h2 className="flex items-center gap-2 text-base font-bold text-amber-300">
-              <ClipboardPaste className="h-4 w-4" /> Import Order from WhatsApp Message
-            </h2>
-            <p className="mt-1 text-xs text-amber-100/70">
-              Paste any direct WhatsApp chat order message below to save it into your cloud tracker.
-            </p>
-            <textarea
-              rows={3}
-              value={waImportText}
-              onChange={(e) => setWaImportText(e.target.value)}
-              placeholder="Paste customer WhatsApp order text here..."
-              className="mt-3 w-full rounded-xl border border-amber-500/25 bg-[#120a05] p-3 text-sm text-amber-100 placeholder-amber-100/35 focus:border-amber-400 focus:outline-none"
-            />
-            <button
-              onClick={handleImportWhatsAppOrder}
-              disabled={importingWa || !waImportText.trim()}
-              className="mt-3 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-50"
-            >
-              {importingWa ? 'Saving...' : 'Add WhatsApp Order to Tracker'}
-            </button>
-          </div>
-
-          {/* Orders List */}
-          {orders.length === 0 ? (
-            <div className="rounded-2xl border border-amber-500/20 bg-[#1c110a] p-8 text-center text-sm text-amber-100/70">
-              No orders in the cloud tracker yet. Place a test order from the menu or import a WhatsApp message above.
+              <form onSubmit={handlePinSubmit} className="space-y-3 text-left">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={8}
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value)}
+                  placeholder="Enter PIN"
+                  autoFocus
+                  className="w-full rounded-xl border border-amber-500/30 bg-[#120a05] px-4 py-3 text-center text-lg tracking-[0.4em] text-amber-200 focus:border-amber-400 focus:outline-none"
+                />
+                {pinError && (
+                  <p className="text-center text-xs text-red-400">{pinError}</p>
+                )}
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-amber-400 py-3 text-sm font-bold text-black hover:bg-amber-300 transition"
+                >
+                  Unlock Admin Tracker
+                </button>
+              </form>
             </div>
           ) : (
-            <div className="space-y-4">
-              {orders.map((order, idx) => (
-                <div
-                  key={order.id || `${order.order_code}-${idx}`}
-                  className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-amber-500/15 pb-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-amber-300">
-                          {order.order_code}
-                        </span>
-                        <span className="text-sm font-semibold text-white">
-                          — {order.customer_name}
-                        </span>
-                      </div>
-                      <div className="mt-1 text-xs text-amber-100/70">
-                        📞 {order.customer_phone} • 📍 {order.delivery_area} • 💳 {order.payment_method}
-                      </div>
-                      {order.created_at && (
-                        <div className="mt-0.5 text-[11px] text-amber-100/45">
-                          <Clock className="inline h-3 w-3 mr-1" />
-                          {new Date(order.created_at).toLocaleString('en-IN')}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="text-lg font-bold text-amber-300">₹{order.total_amount}</span>
-                      <select
-                        value={order.status}
-                        onChange={(e) =>
-                          updateOrderStatus(order.id, e.target.value as OrderRecord['status'])
-                        }
-                        className="rounded-lg border border-amber-400/40 bg-[#120a05] px-3 py-1.5 text-xs font-semibold text-amber-200 focus:outline-none"
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Confirmed">Confirmed</option>
-                        <option value="Baking">Baking</option>
-                        <option value="Out for Delivery">Out for Delivery</option>
-                        <option value="Delivered">Delivered</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 space-y-1 text-xs text-amber-100/85">
-                    {Array.isArray(order.items) &&
-                      order.items.map((it, i) => (
-                        <div key={i} className="flex justify-between">
-                          <span>
-                            {it.name} × {it.quantity}
-                          </span>
-                          <span>₹{it.price * it.quantity}</span>
-                        </div>
-                      ))}
-                  </div>
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h1 className="font-serif text-2xl sm:text-3xl font-bold text-amber-300">
+                    Admin Order Tracker (Cloud Synced)
+                  </h1>
+                  <p className="text-xs text-amber-100/70 mt-1">
+                    Auto-refreshes every 3 minutes{lastSyncedAt ? ` • Last synced: ${lastSyncedAt}` : ''}
+                  </p>
                 </div>
-              ))}
-            </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    onClick={() => loadCloudOrders(false)}
+                    disabled={loadingOrders}
+                    className="inline-flex items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
+                    {loadingOrders ? 'Refreshing...' : 'Refresh Orders'}
+                  </button>
+                  <button
+                    onClick={handleLockAdmin}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-black/30 px-3 py-2 text-xs font-semibold text-amber-100/75 hover:text-white"
+                  >
+                    <Lock className="h-3.5 w-3.5" /> Lock
+                  </button>
+                </div>
+              </div>
+
+              {syncError && (
+                <div className="rounded-xl border border-red-500/40 bg-red-950/50 p-4 text-xs text-red-200">
+                  {syncError}
+                </div>
+              )}
+
+              {/* Import Order from WhatsApp Message */}
+              <div className="rounded-2xl border border-amber-500/25 bg-[#1c110a] p-6">
+                <h2 className="flex items-center gap-2 text-base font-bold text-amber-300">
+                  <ClipboardPaste className="h-4 w-4" /> Import Order from WhatsApp Message
+                </h2>
+                <p className="mt-1 text-xs text-amber-100/70">
+                  Paste any direct WhatsApp chat order message below to save it into your cloud tracker.
+                </p>
+                <textarea
+                  rows={3}
+                  value={waImportText}
+                  onChange={(e) => setWaImportText(e.target.value)}
+                  placeholder="Paste customer WhatsApp order text here..."
+                  className="mt-3 w-full rounded-xl border border-amber-500/25 bg-[#120a05] p-3 text-sm text-amber-100 placeholder-amber-100/35 focus:border-amber-400 focus:outline-none"
+                />
+                <button
+                  onClick={handleImportWhatsAppOrder}
+                  disabled={importingWa || !waImportText.trim()}
+                  className="mt-3 rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-50"
+                >
+                  {importingWa ? 'Saving...' : 'Add WhatsApp Order to Tracker'}
+                </button>
+              </div>
+
+              {/* Orders List */}
+              {orders.length === 0 ? (
+                <div className="rounded-2xl border border-amber-500/20 bg-[#1c110a] p-8 text-center text-sm text-amber-100/70">
+                  No orders in the cloud tracker yet. Place a test order from the menu or import a WhatsApp message above.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {orders.map((order, idx) => {
+                    const orderKey = order.id || order.order_code;
+                    const showPackedPrompt = order.status === 'Packed' || justPackedId === orderKey;
+                    return (
+                      <div
+                        key={order.id || `${order.order_code}-${idx}`}
+                        className={`rounded-2xl border p-5 transition ${
+                          showPackedPrompt
+                            ? 'border-emerald-400/50 bg-[#1a180c]'
+                            : 'border-amber-500/25 bg-[#1c110a]'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-amber-500/15 pb-3">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-sm font-bold text-amber-300">
+                                {order.order_code}
+                              </span>
+                              <span className="text-sm font-semibold text-white">
+                                — {order.customer_name}
+                              </span>
+                              {order.status === 'Packed' && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                                  <PackageCheck className="h-3 w-3" /> Packed
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 text-xs text-amber-100/70">
+                              📞 {order.customer_phone} • 📍 {order.delivery_area} • 💳 {order.payment_method}
+                            </div>
+                            {order.created_at && (
+                              <div className="mt-0.5 text-[11px] text-amber-100/45">
+                                <Clock className="inline h-3 w-3 mr-1" />
+                                {new Date(order.created_at).toLocaleString('en-IN')}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-lg font-bold text-amber-300">₹{order.total_amount}</span>
+                            <select
+                              value={order.status}
+                              onChange={(e) =>
+                                updateOrderStatus(order, e.target.value as OrderStatus)
+                              }
+                              className="rounded-lg border border-amber-400/40 bg-[#120a05] px-3 py-1.5 text-xs font-semibold text-amber-200 focus:outline-none"
+                            >
+                              <option value="Pending">Pending</option>
+                              <option value="Confirmed">Confirmed</option>
+                              <option value="Packed">Packed</option>
+                              <option value="Baking">Baking</option>
+                              <option value="Out for Delivery">Out for Delivery</option>
+                              <option value="Delivered">Delivered</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 space-y-1 text-xs text-amber-100/85">
+                          {Array.isArray(order.items) &&
+                            order.items.map((it, i) => (
+                              <div key={i} className="flex justify-between">
+                                <span>
+                                  {it.name} × {it.quantity}
+                                </span>
+                                <span>₹{it.price * it.quantity}</span>
+                              </div>
+                            ))}
+                        </div>
+
+                        {/* Share Order Status on WhatsApp */}
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-amber-500/15 pt-3">
+                          <span className="text-xs text-amber-100/70">
+                            {order.status === 'Packed'
+                              ? 'Order is marked Packed — send a WhatsApp update to the customer:'
+                              : 'Send a live WhatsApp status update to the customer:'}
+                          </span>
+                          <a
+                            href={buildStatusWhatsAppUrl(order)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                              order.status === 'Packed'
+                                ? 'bg-emerald-400 text-black hover:bg-emerald-300'
+                                : 'bg-amber-400/15 text-amber-300 border border-amber-400/40 hover:bg-amber-400/25'
+                            }`}
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            Share {order.status} on WhatsApp
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </main>
       )}
@@ -721,7 +1016,7 @@ export default function App() {
             {cart.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center text-center text-sm text-amber-100/65">
                 <ShoppingBag className="h-10 w-10 text-amber-500/40 mb-3" />
-                Your order bag is empty. Add cakes or festive snacks from the menu!
+                Your order bag is empty. Add cakes or festive rum balls from the menu!
               </div>
             ) : (
               <form onSubmit={handleCheckout} className="flex flex-1 flex-col overflow-y-auto pt-4">
